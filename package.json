@@ -14,7 +14,8 @@
     "framer-motion": "^13.4.6",
     "lucide-react": "^1.49.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.18",

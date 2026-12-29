@@ -8,9 +8,9 @@ export const profile = {
   email: "rawanisuraj1919@gmail.com",
   phone: "+91 7061205601",
   summary:
-    "I build Generative AI applications, RAG pipelines, LLM evaluation workflows, and backend services with Python, LangChain, and FastAPI.",
+    "I build Generative AI applications, RAG pipelines, LLM evaluation workflows, backend services, and Physical AI/robotics data pipelines with Python, LangChain, and FastAPI.",
   about:
-    "Hi, my name is SURAJ KUMAR RAWANI, an AI/ML Engineer based in New Delhi, India, dedicated to crafting clean, functional, and highly scalable Generative AI applications.",
+    "AI/ML Engineer based in New Delhi with 1+ year of hands-on experience in Generative AI applications, RAG pipelines, LLM evaluation, and robotics data.",
   linkedin: "https://www.linkedin.com/in/suraj-kumar-rawani-0483b7298/",
   github: "https://github.com/SurajRawani1919",
   photo: import.meta.env.BASE_URL + "photo.png",
@@ -30,8 +30,8 @@ export const navLinks = [
 ];
 
 export const stackHighlights = [
-  { label: "PYTHON", icon: "python" },
-  { label: "LANGCHAIN", icon: "langchain" },
+  { label: "Python", icon: "python" },
+  { label: "LangChain", icon: "langchain" },
   { label: "RAG / LLMs", icon: "rag" },
 ];
 
@@ -58,8 +58,42 @@ export const skillGroups = [
     items: ["LangChain", "Hugging Face", "FAISS", "Scikit-learn", "Streamlit"],
   },
   {
-    title: "Backend & Deployment",
-    items: ["FastAPI", "REST APIs", "Docker", "Git/GitHub", "CI/CD", "Linux", "Databricks"],
+    title: "Machine Learning & Computer Vision",
+    items: [
+      "Machine Learning",
+      "Deep Learning",
+      "Computer Vision",
+      "Data Pipelines",
+      "Data Processing",
+    ],
+  },
+  {
+    title: "Physical AI & Robotics",
+    items: [
+      "Robotic Teleoperation",
+      "Multimodal Sensor Data",
+      "Camera & IMU Integration",
+      "Robotics Data Collection",
+    ],
+  },
+  {
+    title: "Backend, Databases & Deployment",
+    items: [
+      "FastAPI",
+      "REST APIs",
+      "Vector Databases",
+      "Docker",
+      "Git/GitHub",
+      "CI/CD",
+      "Linux",
+      "Shell/Bash",
+      "YAML",
+      "Databricks",
+    ],
+  },
+  {
+    title: "AI Coding Assistants & Developer Tools",
+    items: ["ChatGPT", "Claude", "Claude Code", "Cursor", "VS Code", "GitHub Copilot"],
   },
 ];
 
@@ -67,50 +101,53 @@ export const processSteps = [
   {
     num: "01",
     title: "Research",
-    body: "I start by understanding goals, data constraints, and evaluation criteria to lay a rock-solid foundation for the project.",
+    body: "I start by understanding goals, data constraints, and evaluation criteria before any model work starts.",
     accent: true,
-    note: null,
   },
   {
     num: "02",
     title: "Design",
-    body: "Crafting clean RAG architectures, prompt strategies, and agent workflows that guarantee measurable, safe, and scalable systems.",
+    body: "I plan the RAG architecture, prompts, and agent workflows around results that can be measured.",
     accent: false,
-    note: null,
   },
   {
     num: "03",
     title: "Develop",
-    body: "Building scalable backends and interactive AI apps with Python, LangChain, FastAPI, and Streamlit using modern best practices.",
+    body: "I build the backend and the interactive app with Python, LangChain, FastAPI, and Streamlit.",
     accent: true,
-    note: null,
   },
   {
     num: "04",
     title: "Deploy",
-    body: "Rigorous testing, performance optimization, and seamless deployment with Docker and CI/CD, followed by ongoing evaluation support.",
+    body: "I test, package with Docker and CI/CD, and keep evaluating once it is running.",
     accent: true,
-    note: "Ready to ship!",
   },
 ];
 
 export const projects = [
   {
     num: "01",
+    title: "Project Insight — Machine Learning Training",
+    body: "Designed a reproducible, leakage-safe training task for a sequence classifier on industrial sensor telemetry for predictive maintenance — with machine-level holdouts, temporal cutoffs, masking for irregular data, and programmatically verifiable outputs.",
+    tags: ["Python", "NumPy", "Pandas", "PyArrow", "Parquet", "pytest", "Docker"],
+    github: null,
+  },
+  {
+    num: "02",
     title: "AgentGuard — Agent Reliability Evaluation",
     body: "Evidence-driven evaluation platform for autonomous AI agents. Multi-stage pipeline verifies tool traces, semantic entailment, and critical failures instead of relying on a single LLM-as-a-Judge pass.",
     tags: ["Python", "Agent Evaluation", "Streamlit", "Trajectories", "Deterministic Verifiers"],
     github: "https://github.com/SurajRawani1919/agentguard-eval",
   },
   {
-    num: "02",
+    num: "03",
     title: "NVIDIA SysBench — LLM Instruction Following",
     body: "Designed multi-turn, constraint-driven evaluation tasks to benchmark LLMs on instruction-following, reasoning stability, and safe refusal — scored with CSR, ISR, and SSR metrics.",
     tags: ["LLM Evaluation", "Prompt Engineering", "Multi-Turn Reasoning", "Alignment"],
     github: null,
   },
   {
-    num: "03",
+    num: "04",
     title: "RAG LLM App (Gemini + Streamlit)",
     body: "Document Q&A with ingestion, embeddings, and vector retrieval. Users upload docs and chat over grounded context via a Streamlit interface powered by LangChain and Gemini/Hugging Face models.",
     tags: ["Python", "LangChain", "FAISS", "Gemini", "Streamlit", "RAG"],
@@ -118,35 +155,35 @@ export const projects = [
       "https://github.com/SurajRawani1919/RAG-Retrieval-Augmented-Generation-with-Gemini-Streamlit",
   },
   {
-    num: "04",
+    num: "05",
     title: "Agentic HR Chatbot",
     body: "Planner-based HR assistant that routes between policy RAG (FAISS + citations), public holiday APIs, and direct Gemini answers for general HR questions.",
     tags: ["Agentic AI", "Gemini", "FAISS", "LangChain", "Streamlit"],
     github: "https://github.com/SurajRawani1919/Agentic-HR-Chatbot",
   },
   {
-    num: "05",
+    num: "06",
     title: "Handshake AI — Project Dynamo (Terminal-Bench)",
     body: "Built Dockerized terminal coding tasks for AI agent evaluation — Dockerfile, task.toml, Harbor CLI validation, and automated tests for coding, debugging, and CLI workflows.",
     tags: ["Docker", "AI Evaluation", "CLI", "Python", "Benchmarking"],
     github: "https://github.com/SurajRawani1919/Project-Dynamo-assessment",
   },
   {
-    num: "06",
+    num: "07",
     title: "ATS Resume Analyzer",
     body: "Streamlit ATS tool that parses PDFs, scores resumes against job descriptions with Gemini, and surfaces match insights for hiring workflows.",
     tags: ["Python", "Streamlit", "Gemini", "PyPDF2", "NLP"],
     github: "https://github.com/SurajRawani1919/ATS-Project",
   },
   {
-    num: "07",
+    num: "08",
     title: "Gesture-Controlled 3D",
     body: "Browser hand-tracking demo: MediaPipe landmarks drive a Three.js scene — dual-hand gestures to move objects and swipe between visual modes via webcam.",
     tags: ["JavaScript", "Three.js", "MediaPipe", "WebGL", "Vite"],
     github: "https://github.com/SurajRawani1919/gesture-controlled-3d",
   },
   {
-    num: "08",
+    num: "09",
     title: "NLP Automation Studio",
     body: "End-to-end Streamlit NLP pipeline — upload data, stem/lemmatize, vectorize (Count/TF-IDF), train Naive Bayes, and visualize confusion matrices, word clouds, and sentiment.",
     tags: ["Python", "Streamlit", "NLTK", "Scikit-learn", "NLP"],
@@ -158,8 +195,8 @@ export const experience = [
   {
     badge: "Full-time",
     title: "AI/ML Engineer",
-    org: "JUPITER AI LABS, NOIDA",
-    dates: "SEP 2025 — PRESENT",
+    org: "Jupiter AI Labs, Noida",
+    dates: "Sep 2025 – Present",
     skills: [
       "Machine Learning",
       "Data Pipelines",
@@ -169,10 +206,21 @@ export const experience = [
     tech: ["Python", "SQL", "Docker", "Databricks", "Git"],
   },
   {
+    // The resume lists no employer, dates or tools for this role; add org, dates, badge or tech to show them.
+    title: "AI Research & Evaluation Specialist",
+    skills: [
+      "Research Task Design for AI Agents",
+      "Multi-Source Fact Verification",
+      "Structured Research Workflows",
+      "Answer & Evidence Quality Review",
+      "Reasoning Error Analysis",
+    ],
+  },
+  {
     badge: "Internship",
     title: "Data Scientist Intern",
-    org: "REGEX SOFTWARE SERVICES, JAIPUR",
-    dates: "NOV 2024 — MAY 2025",
+    org: "Regex Software Services, Jaipur",
+    dates: "Nov 2024 – May 2025",
     skills: [
       "Data Collection",
       "Preprocessing",
@@ -184,8 +232,8 @@ export const experience = [
   {
     badge: "Contract",
     title: "AI Evaluation — Project Dynamo",
-    org: "HANDSHAKE AI",
-    dates: "JUL 2026 — OCT 2026",
+    org: "Handshake AI",
+    dates: "Jul 2026 – Oct 2026",
     skills: [
       "Agent Benchmarking",
       "Task Design",
@@ -211,19 +259,19 @@ export const leadership = [
   {
     badge: "Contract",
     title: "Handshake AI — Project Dynamo",
-    role: "AI EVALUATION CONTRIBUTOR",
+    role: "AI evaluation contributor",
     body: "Designed Dockerized Terminal-Bench tasks for AI agent evaluation, including automated tests, Harbor CLI validation, and instruction-following scenarios.",
   },
   {
     badge: "Open Source",
     title: "Public AI/ML Repositories",
-    role: "BUILDER & MAINTAINER",
+    role: "Builder & maintainer",
     body: "Published and maintained RAG apps, agentic chatbots, and NLP tools on GitHub to share practical Generative AI workflows with the developer community.",
   },
   {
     badge: "Community",
     title: "LLM Evaluation & Agentic AI Practice",
-    role: "PEER COLLABORATOR",
+    role: "Peer collaborator",
     body: "Collaborated on LLM instruction-following benchmarks and agent reliability evaluation workflows, focusing on measurable, reproducible AI systems.",
   },
 ];

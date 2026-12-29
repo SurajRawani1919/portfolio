@@ -13,8 +13,9 @@ import {
   Mic2,
   Pause,
   Play,
+  RefreshCw,
   ScanSearch,
-  Sparkles,
+  Flag,
   Users,
   X,
 } from "lucide-react";
@@ -31,6 +32,7 @@ import {
   softSkills,
   stackHighlights,
 } from "./data";
+import IdCard from "./IdCard";
 
 function GithubIcon({ size = 18 }) {
   return (
@@ -57,25 +59,11 @@ const fadeUp = {
   }),
 };
 
-function Wave({ flip = false, className = "" }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 1440 90"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      style={flip ? { transform: "scaleY(-1)" } : undefined}
-    >
-      <path d="M0,48 C240,96 480,0 720,32 C960,64 1200,96 1440,40 L1440,90 L0,90 Z" />
-    </svg>
-  );
-}
-
 function SoftSkillIcon({ type }) {
   const props = { size: 28, strokeWidth: 1.75 };
   switch (type) {
     case "leadership":
-      return <Sparkles {...props} />;
+      return <Flag {...props} />;
     case "speaking":
       return <Mic2 {...props} />;
     case "collab":
@@ -85,35 +73,14 @@ function SoftSkillIcon({ type }) {
     case "solve":
       return <Lightbulb {...props} />;
     case "adapt":
-      return <ArrowRight {...props} />;
+      return <RefreshCw {...props} />;
     case "detail":
       return <ScanSearch {...props} />;
     case "time":
       return <Clock3 {...props} />;
     default:
-      return <Sparkles {...props} />;
+      return <Flag {...props} />;
   }
-}
-
-function PhotoSlot({ className = "", src }) {
-  const image = src || profile.heroPhoto || profile.photo;
-  if (image) {
-    return (
-      <img
-        className={`hero-photo ${className}`}
-        src={image}
-        alt={profile.name}
-      />
-    );
-  }
-  return (
-    <div className={`photo-placeholder ${className}`}>
-      <div>
-        <strong>Your photo here</strong>
-        <span>Add a photo in `src/data.js`</span>
-      </div>
-    </div>
-  );
 }
 
 function HeroMedia() {
@@ -175,7 +142,7 @@ function HeroMedia() {
           ) : (
             <Play size={22} fill="currentColor" />
           )}
-          <span>{playing ? "PAUSE" : "PLAY"}</span>
+          <span>{playing ? "Pause" : "Play"}</span>
         </div>
       </button>
     </div>
@@ -250,8 +217,11 @@ export default function App() {
       form.reset();
     } catch (err) {
       if (String(err?.message) === "SETUP_REQUIRED") {
+        window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(
+          `Portfolio inquiry from ${fullName}`
+        )}&body=${encodeURIComponent(`${message}\n\n${fullName}\n${email}`)}`;
         setFormStatus(
-          "Contact form setup needed: get a free Access Key from web3forms.com and share it to finish setup."
+          `Opening your email app with this message. If nothing opens, write to ${profile.email}`
         );
       } else {
         setFormStatus(
@@ -323,14 +293,16 @@ export default function App() {
               variants={fadeUp}
             >
               <h1>
-                Hi, I&apos;m {profile.shortName},
+                Hi, I&apos;m {profile.shortName}
               </h1>
               <p className="hero-role">{profile.role}</p>
               <p className="hero-bio">
                 I build <strong>Generative AI</strong> applications,{" "}
                 <strong>RAG</strong> pipelines, <strong>LLM</strong> evaluation
-                workflows, and backend services with <strong>Python</strong>,{" "}
-                <strong>LangChain</strong>, and <strong>FastAPI</strong>.
+                workflows, backend services, and{" "}
+                <strong>Physical AI/robotics</strong> data pipelines with{" "}
+                <strong>Python</strong>, <strong>LangChain</strong>, and{" "}
+                <strong>FastAPI</strong>.
               </p>
               <div className="hero-actions">
                 <a className="btn btn-solid" href="#projects">
@@ -383,52 +355,8 @@ export default function App() {
         </section>
 
         <section className="hello-section" id="about">
-          <div className="hello-sparks" aria-hidden="true">
-            <span className="spark hello-spark hello-spark-a" />
-            <span className="spark hello-spark hello-spark-b" />
-            <span className="spark hello-spark hello-spark-c" />
-          </div>
-
           <div className="hello-inner">
-            <div className="idcard-stage">
-              <span className="idcard-anchor" aria-hidden="true" />
-              <motion.div
-                className="idcard-pendulum"
-                initial={{ rotate: -18, y: -80, opacity: 0 }}
-                whileInView={{
-                  rotate: [-18, 10, -8, 5, -3, 0],
-                  y: 0,
-                  opacity: 1,
-                }}
-                viewport={{ once: true, amount: 0.35 }}
-                transition={{
-                  duration: 1.35,
-                  ease: [0.22, 1, 0.36, 1],
-                  times: [0, 0.28, 0.5, 0.7, 0.88, 1],
-                }}
-              >
-                <span className="idcard-string" aria-hidden="true" />
-                <span className="idcard-clip" aria-hidden="true" />
-                <motion.div
-                  className="idcard"
-                  animate={{ rotate: [-7, -3, -7] }}
-                  transition={{
-                    duration: 3.6,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                    delay: 1.4,
-                  }}
-                  whileHover={{
-                    rotate: -2,
-                    y: -6,
-                    scale: 1.03,
-                    transition: { duration: 0.35 },
-                  }}
-                >
-                  <img src={profile.heroPhoto} alt={profile.name} />
-                </motion.div>
-              </motion.div>
-            </div>
+            <IdCard />
 
             <motion.div
               className="hello-copy"
@@ -438,11 +366,11 @@ export default function App() {
               variants={fadeUp}
               custom={1}
             >
-              <h2>Hello!</h2>
+              <h2>Hello</h2>
               <p>
-                Hi, my name is <strong>SURAJ KUMAR RAWANI</strong>, an AI/ML
-                Engineer based in New Delhi, India, dedicated to crafting clean,
-                functional, and highly scalable Generative AI applications.
+                I&apos;m <strong>{profile.name}</strong>, an AI/ML Engineer based in
+                New Delhi with 1+ year of hands-on experience in Generative AI
+                applications, RAG pipelines, LLM evaluation, and robotics data.
               </p>
               <div className="hello-stack">
                 {stackHighlights.map((item) => (
@@ -507,10 +435,10 @@ export default function App() {
               variants={fadeUp}
             >
               <span className="section-label">Technical Stack</span>
-              <h2 className="section-title">MY SKILLSET</h2>
+              <h2 className="section-title">My skillset</h2>
               <p className="section-copy">
                 A focused stack for Generative AI, retrieval systems, backend
-                services, and reproducible ML workflows.
+                services, Physical AI data, and reproducible ML workflows.
               </p>
             </motion.div>
             <div className="skill-groups">
@@ -549,68 +477,32 @@ export default function App() {
             >
               <span className="section-label">My Process</span>
               <h2 className="section-title">
-                Here&apos;s how I turn ideas into real-world applications.
+                How I turn ideas into working AI systems
               </h2>
               <p className="section-copy">
-                I follow a structured, creative, and highly technical approach to
-                turn ideas into robust Generative AI systems.
+                Four steps, from understanding the data to evaluating what ships.
               </p>
             </motion.div>
 
             <div className="process-board">
-              <svg
-                className="process-paths"
-                viewBox="0 0 900 720"
-                preserveAspectRatio="xMidYMid meet"
-                aria-hidden="true"
-              >
-                <path
-                  className="process-dash"
-                  d="M420 70 C520 90, 580 120, 640 160"
-                  fill="none"
-                />
-                <path
-                  className="process-dash"
-                  d="M620 280 C520 340, 380 380, 280 430"
-                  fill="none"
-                />
-                <path
-                  className="process-dash"
-                  d="M300 540 C420 580, 560 600, 680 640"
-                  fill="none"
-                />
-                <polygon className="process-arrow" points="635,168 648,155 652,172" />
-                <polygon className="process-arrow" points="268,438 280,425 286,442" />
-                <polygon className="process-arrow" points="678,648 692,636 696,654" />
-              </svg>
-
               {processSteps.map((step, i) => (
                 <motion.article
                   key={step.num}
                   className={`badge-card badge-${step.num} ${step.accent ? "accent" : ""}`}
-                  style={{ "--tilt": `${i % 2 === 0 ? -5 : 4}deg` }}
-                  initial={{ opacity: 0, y: 50, rotate: i % 2 === 0 ? -12 : 10 }}
-                  whileInView={{ opacity: 1, y: 0, rotate: i % 2 === 0 ? -5 : 4 }}
+                  style={{ "--tilt": `${i % 2 === 0 ? -3 : 2.5}deg` }}
+                  initial={{ opacity: 0, y: 50, rotate: i % 2 === 0 ? -8 : 7 }}
+                  whileInView={{ opacity: 1, y: 0, rotate: i % 2 === 0 ? -3 : 2.5 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{
                     delay: 0.12 * i,
                     duration: 0.75,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  whileHover={{
-                    y: -14,
-                    rotate: 0,
-                    scale: 1.05,
-                    transition: { duration: 0.28 },
-                  }}
                 >
                   <span className="badge-hole" aria-hidden="true" />
                   <div className="badge-num">{step.num}</div>
                   <h3>{step.title}</h3>
                   <p>{step.body}</p>
-                  {step.note && (
-                    <span className="badge-note">{step.note}</span>
-                  )}
                 </motion.article>
               ))}
             </div>
@@ -626,7 +518,7 @@ export default function App() {
               variants={fadeUp}
             >
               <span className="section-label">Selected Work</span>
-              <h2 className="section-title">PROJECTS</h2>
+              <h2 className="section-title">Projects</h2>
               <p className="section-copy">
                 Benchmarks, RAG systems, and agentic apps from evaluation labs
                 to interactive Streamlit products.
@@ -653,29 +545,34 @@ export default function App() {
                       <span key={tag}>{tag}</span>
                     ))}
                   </div>
-                  <div className="project-actions">
-                    {project.github && (
+                  {project.github && (
+                    <div className="project-actions">
                       <a
                         className="btn btn-ghost"
                         href={project.github}
                         target="_blank"
                         rel="noreferrer"
+                        aria-label={`${project.title} on GitHub`}
                       >
-                        <GithubIcon size={15} /> GitHub
+                        <GithubIcon size={15} /> View code
                       </a>
-                    )}
-                    <a className="btn btn-red" href={profile.github} target="_blank" rel="noreferrer">
-                      More on GitHub <ArrowRight size={15} />
-                    </a>
-                  </div>
+                    </div>
+                  )}
                 </motion.article>
               ))}
             </div>
+            <a
+              className="btn btn-red projects-more"
+              href={profile.github}
+              target="_blank"
+              rel="noreferrer"
+            >
+              More on GitHub <ArrowRight size={16} />
+            </a>
           </div>
         </section>
 
         <section className="experience" id="experience">
-          <span className="spark exp-spark" aria-hidden="true" />
           <div className="exp-inner">
             <motion.div
               className="exp-head"
@@ -684,7 +581,7 @@ export default function App() {
               viewport={{ once: true, amount: 0.35 }}
               variants={fadeUp}
             >
-              <h2>WORK EXPERIENCE</h2>
+              <h2>Work experience</h2>
               <p>
                 Practical roles where I applied AI/ML engineering principles and
                 built real-world systems.
@@ -704,21 +601,20 @@ export default function App() {
                     duration: 0.55,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  whileHover={{
-                    y: -10,
-                    scale: 1.02,
-                    transition: { duration: 0.25 },
-                  }}
                 >
-                  <div className="exp-glass-top">
-                    <span className="exp-dates">{item.dates}</span>
-                    <span className="exp-pill">{item.badge}</span>
-                  </div>
+                  {(item.dates || item.badge) && (
+                    <div className="exp-glass-top">
+                      <span className="exp-dates">{item.dates}</span>
+                      {item.badge && (
+                        <span className="exp-pill">{item.badge}</span>
+                      )}
+                    </div>
+                  )}
                   <h3>{item.title}</h3>
-                  <div className="exp-org">{item.org}</div>
+                  {item.org && <div className="exp-org">{item.org}</div>}
 
                   <div className="exp-block">
-                    <div className="exp-label">Skills gained:</div>
+                    <div className="exp-label">Skills gained</div>
                     <ul>
                       {item.skills.map((s) => (
                         <li key={s}>{s}</li>
@@ -726,14 +622,16 @@ export default function App() {
                     </ul>
                   </div>
 
-                  <div className="exp-block">
-                    <div className="exp-label">Technologies</div>
-                    <div className="exp-tech">
-                      {item.tech.map((t) => (
-                        <span key={t}>{t}</span>
-                      ))}
+                  {item.tech && (
+                    <div className="exp-block">
+                      <div className="exp-label">Technologies</div>
+                      <div className="exp-tech">
+                        {item.tech.map((t) => (
+                          <span key={t}>{t}</span>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </motion.article>
               ))}
             </div>
@@ -777,7 +675,7 @@ export default function App() {
               variants={fadeUp}
             >
               <span className="section-label">Activities</span>
-              <h2>LEADERSHIP &amp; ENGAGEMENT</h2>
+              <h2>Leadership &amp; engagement</h2>
               <p>
                 Contributing to AI evaluation initiatives, open-source projects,
                 and collaborative LLM benchmarking work.
@@ -821,7 +719,7 @@ export default function App() {
               variants={fadeUp}
             >
               <span className="section-label">Core Competencies</span>
-              <h2>PROFESSIONAL SOFT SKILLS</h2>
+              <h2>Professional soft skills</h2>
               <p>
                 Essential traits that make me an effective engineer, coordinator,
                 and communicator.
@@ -854,16 +752,10 @@ export default function App() {
         </section>
 
         <section className="certs" id="certs">
-          <div className="cert-sparks" aria-hidden="true">
-            <span className="spark" style={{ top: "18%", left: "8%", width: 18, height: 18 }} />
-            <span className="spark" style={{ top: "28%", right: "12%", width: 14, height: 14 }} />
-            <span className="spark" style={{ bottom: "22%", left: "18%", width: 12, height: 12 }} />
-          </div>
           <div className="container">
             <h2 className="section-title">Certifications</h2>
             <p className="section-copy">
-              Industry-recognized credentials that validate hands-on AI and data
-              platform expertise.
+              Courses and accreditations in LLMs, RAG, and data platforms.
             </p>
             <div className="cert-grid">
               {certifications.map((cert, i) => (
@@ -890,9 +782,6 @@ export default function App() {
         </section>
 
         <section className="contact" id="contact">
-          <div className="contact-bg-type" aria-hidden="true">
-            SURAJ
-          </div>
           <div className="container">
             <motion.div
               className="contact-panel"
@@ -901,15 +790,11 @@ export default function App() {
               viewport={{ once: true, amount: 0.2 }}
               variants={fadeUp}
             >
-              <h2>REACH ME</h2>
+              <h2>Reach me</h2>
               <form className="contact-form" onSubmit={handleSubmit}>
                 <div className="field">
                   <label htmlFor="firstName">First Name</label>
                   <input id="firstName" name="firstName" required />
-                </div>
-                <div className="field message">
-                  <label htmlFor="message">Type your message here</label>
-                  <textarea id="message" name="message" required />
                 </div>
                 <div className="field">
                   <label htmlFor="lastName">Last Name</label>
@@ -918,6 +803,10 @@ export default function App() {
                 <div className="field">
                   <label htmlFor="email">Email</label>
                   <input id="email" name="email" type="email" required />
+                </div>
+                <div className="field message">
+                  <label htmlFor="message">Type your message here</label>
+                  <textarea id="message" name="message" required />
                 </div>
                 <label className="consent">
                   <input type="checkbox" required />
@@ -954,6 +843,8 @@ export default function App() {
                   Generative AI & RAG systems
                   <br />
                   LLM evaluation & agentic workflows
+                  <br />
+                  Physical AI & robotics data
                   <br />
                   Python · LangChain · FastAPI
                 </div>
