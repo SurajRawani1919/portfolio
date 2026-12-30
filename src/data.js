@@ -4,7 +4,7 @@ export const profile = {
   role: "AI/ML Engineer",
   location: "New Delhi, India",
   openLocations:
-    "Pune · Bangalore · Noida · Delhi · Gurugram · Hyderabad · Chennai",
+    "Pune, Bangalore, Noida, Delhi, Gurugram, Hyderabad and Chennai",
   email: "rawanisuraj1919@gmail.com",
   phone: "+91 7061205601",
   summary:
@@ -22,17 +22,11 @@ export const profile = {
 };
 
 export const navLinks = [
-  { href: "#home", label: "Home" },
   { href: "#about", label: "About" },
-  { href: "#skills", label: "Skills" },
   { href: "#projects", label: "Projects" },
+  { href: "#experience", label: "Experience" },
+  { href: "#skills", label: "Skills" },
   { href: "#contact", label: "Contact" },
-];
-
-export const stackHighlights = [
-  { label: "Python", icon: "python" },
-  { label: "LangChain", icon: "langchain" },
-  { label: "RAG / LLMs", icon: "rag" },
 ];
 
 export const skillGroups = [
@@ -99,96 +93,148 @@ export const skillGroups = [
 
 export const processSteps = [
   {
-    num: "01",
     title: "Research",
     body: "I start by understanding goals, data constraints, and evaluation criteria before any model work starts.",
-    accent: true,
   },
   {
-    num: "02",
     title: "Design",
     body: "I plan the RAG architecture, prompts, and agent workflows around results that can be measured.",
-    accent: false,
   },
   {
-    num: "03",
     title: "Develop",
     body: "I build the backend and the interactive app with Python, LangChain, FastAPI, and Streamlit.",
-    accent: true,
   },
   {
-    num: "04",
     title: "Deploy",
     body: "I test, package with Docker and CI/CD, and keep evaluating once it is running.",
-    accent: true,
   },
 ];
 
+// `hook` is the light line and `title` the heavy line on the poster.
+// `sheet` is the poster paper: cream, red or ink. `art` is a file in public/cutouts.
 export const projects = [
   {
-    num: "01",
-    title: "Project Insight — Machine Learning Training",
-    body: "Designed a reproducible, leakage-safe training task for a sequence classifier on industrial sensor telemetry for predictive maintenance — with machine-level holdouts, temporal cutoffs, masking for irregular data, and programmatically verifiable outputs.",
-    tags: ["Python", "NumPy", "Pandas", "PyArrow", "Parquet", "pytest", "Docker"],
-    github: null,
-  },
-  {
-    num: "02",
-    title: "AgentGuard — Agent Reliability Evaluation",
-    body: "Evidence-driven evaluation platform for autonomous AI agents. Multi-stage pipeline verifies tool traces, semantic entailment, and critical failures instead of relying on a single LLM-as-a-Judge pass.",
-    tags: ["Python", "Agent Evaluation", "Streamlit", "Trajectories", "Deterministic Verifiers"],
+    hook: "Agents, checked by",
+    title: "AgentGuard",
+    body: "Evaluation platform for autonomous AI agents. It verifies tool traces, semantic entailment and critical failures instead of trusting a single LLM judge.",
+    tags: ["Python", "Agent evaluation", "Streamlit", "Deterministic verifiers"],
     github: "https://github.com/SurajRawani1919/agentguard-eval",
+    sheet: "red",
+    art: "helmet",
   },
   {
-    num: "03",
-    title: "NVIDIA SysBench — LLM Instruction Following",
-    body: "Designed multi-turn, constraint-driven evaluation tasks to benchmark LLMs on instruction-following, reasoning stability, and safe refusal — scored with CSR, ISR, and SSR metrics.",
-    tags: ["LLM Evaluation", "Prompt Engineering", "Multi-Turn Reasoning", "Alignment"],
-    github: null,
-  },
-  {
-    num: "04",
-    title: "RAG LLM App (Gemini + Streamlit)",
-    body: "Document Q&A with ingestion, embeddings, and vector retrieval. Users upload docs and chat over grounded context via a Streamlit interface powered by LangChain and Gemini/Hugging Face models.",
-    tags: ["Python", "LangChain", "FAISS", "Gemini", "Streamlit", "RAG"],
+    hook: "Ask your documents with the",
+    title: "RAG LLM App",
+    body: "Document Q&A with ingestion, embeddings and vector retrieval. Upload files and chat over grounded context.",
+    tags: ["LangChain", "FAISS", "Gemini", "Hugging Face", "Streamlit"],
     github:
       "https://github.com/SurajRawani1919/RAG-Retrieval-Augmented-Generation-with-Gemini-Streamlit",
+    sheet: "cream",
+    art: "book",
   },
   {
-    num: "05",
+    hook: "Sensor data without leaks:",
+    title: "Project Insight",
+    body: "A reproducible training task for a sequence classifier on industrial telemetry, with machine-level holdouts, temporal cutoffs and masking for irregular data.",
+    tags: ["Python", "NumPy", "Pandas", "PyArrow", "pytest", "Docker"],
+    github: null,
+    sheet: "cream",
+    art: "gauge",
+  },
+  {
+    hook: "Exams for coding agents:",
+    title: "Project Dynamo",
+    body: "Dockerized Terminal-Bench tasks for Handshake AI, with Harbor CLI validation and automated tests for coding, debugging and CLI work.",
+    tags: ["Docker", "Python", "Harbor CLI", "Benchmarking"],
+    github: "https://github.com/SurajRawani1919/Project-Dynamo-assessment",
+    sheet: "ink",
+    art: "typewriter",
+  },
+  {
+    hook: "Rules a model must keep:",
+    title: "NVIDIA SysBench",
+    body: "Multi-turn, constraint-driven tasks that benchmark LLMs on instruction following, reasoning stability and safe refusal, scored with CSR, ISR and SSR.",
+    tags: ["LLM evaluation", "Prompt engineering", "Alignment"],
+    github: null,
+    sheet: "red",
+    art: "metronome",
+  },
+  {
+    hook: "Agents go on dates in",
+    title: "Pairwise",
+    body: "Each person gets an agent that profiles them from public pages, talks to every other agent, then ranks who fits. Every claim carries a quote from its source.",
+    tags: ["Python", "TypeScript", "Agentic AI", "Docker"],
+    github: "https://github.com/SurajRawani1919/agentic-dating-platform",
+    sheet: "cream",
+    art: "binoculars",
+  },
+  {
+    hook: "Policy questions go to the",
     title: "Agentic HR Chatbot",
-    body: "Planner-based HR assistant that routes between policy RAG (FAISS + citations), public holiday APIs, and direct Gemini answers for general HR questions.",
+    body: "A planner routes each question to policy RAG with page citations, a public holiday API, or a direct Gemini answer.",
     tags: ["Agentic AI", "Gemini", "FAISS", "LangChain", "Streamlit"],
     github: "https://github.com/SurajRawani1919/Agentic-HR-Chatbot",
+    sheet: "ink",
+    art: "phone",
   },
   {
-    num: "06",
-    title: "Handshake AI — Project Dynamo (Terminal-Bench)",
-    body: "Built Dockerized terminal coding tasks for AI agent evaluation — Dockerfile, task.toml, Harbor CLI validation, and automated tests for coding, debugging, and CLI workflows.",
-    tags: ["Docker", "AI Evaluation", "CLI", "Python", "Benchmarking"],
-    github: "https://github.com/SurajRawani1919/Project-Dynamo-assessment",
-  },
-  {
-    num: "07",
-    title: "ATS Resume Analyzer",
-    body: "Streamlit ATS tool that parses PDFs, scores resumes against job descriptions with Gemini, and surfaces match insights for hiring workflows.",
-    tags: ["Python", "Streamlit", "Gemini", "PyPDF2", "NLP"],
-    github: "https://github.com/SurajRawani1919/ATS-Project",
-  },
-  {
-    num: "08",
+    hook: "Move objects by hand in",
     title: "Gesture-Controlled 3D",
-    body: "Browser hand-tracking demo: MediaPipe landmarks drive a Three.js scene — dual-hand gestures to move objects and swipe between visual modes via webcam.",
-    tags: ["JavaScript", "Three.js", "MediaPipe", "WebGL", "Vite"],
+    body: "MediaPipe hand landmarks drive a Three.js scene in the browser. Two-hand gestures move objects and swipe between visual modes.",
+    tags: ["JavaScript", "Three.js", "MediaPipe", "WebGL"],
     github: "https://github.com/SurajRawani1919/gesture-controlled-3d",
+    sheet: "red",
+    art: "gauntlet",
   },
   {
-    num: "09",
-    title: "NLP Automation Studio",
-    body: "End-to-end Streamlit NLP pipeline — upload data, stem/lemmatize, vectorize (Count/TF-IDF), train Naive Bayes, and visualize confusion matrices, word clouds, and sentiment.",
-    tags: ["Python", "Streamlit", "NLTK", "Scikit-learn", "NLP"],
-    github: "https://github.com/SurajRawani1919/nlp-automation",
+    hook: "Resumes, read closely by the",
+    title: "ATS Resume Analyzer",
+    body: "Parses PDF resumes, scores them against a job description with Gemini and shows where they match.",
+    tags: ["Python", "Streamlit", "Gemini", "PyPDF2"],
+    github: "https://github.com/SurajRawani1919/ATS-Project",
+    sheet: "cream",
+    art: "magnifier",
   },
+  {
+    hook: "Raw text goes into the",
+    title: "NLP Automation Studio",
+    body: "Upload data, stem or lemmatize, vectorize, train Naive Bayes, then read the confusion matrix, word cloud and sentiment.",
+    tags: ["Python", "Streamlit", "NLTK", "Scikit-learn"],
+    github: "https://github.com/SurajRawani1919/nlp-automation",
+    sheet: "ink",
+    art: "typecase",
+  },
+  {
+    hook: "Broken trust, rebuilt:",
+    title: "mTLS Trust Graphs",
+    body: "A hard Terminal-Bench task. Agents write a C++ pipeline that repairs corrupted trust graphs, verifies them through an API and loads them into PostgreSQL.",
+    tags: ["C++", "PostgreSQL", "Flask", "Docker"],
+    github: "https://github.com/SurajRawani1919/recover-mtls-trust-graphs-postgresql",
+    sheet: "red",
+    art: "padlock",
+  },
+  {
+    hook: "Plan the year ahead on",
+    title: "Vision 2027",
+    body: "An interactive vision board that runs in the browser with no backend and no accounts. Pick life areas, write goals and design the board.",
+    tags: ["React", "TypeScript", "Tailwind CSS", "Framer Motion"],
+    github: "https://github.com/SurajRawani1919/vision-2027",
+    live: "https://surajrawani1919.github.io/vision-2027/",
+    sheet: "cream",
+    art: "telescope",
+  },
+];
+
+// Scenes that play on the hero stage. `tools` must be things used in that work.
+export const scenes = [
+  { id: "hello", href: "#about", link: "About me", light: "Hi, I’m", heavy: "Suraj.", sheet: "cream", art: "portrait", from: "up", tools: ["Generative AI", "LLM evaluation", "Physical AI"] },
+  { id: "rag", href: "#book", link: "Open RAG LLM App", light: "I ground answers in", heavy: "real documents.", sheet: "ink", art: "book", from: "left", tools: ["LangChain", "FAISS", "Gemini"] },
+  { id: "guard", href: "#helmet", link: "Open AgentGuard", light: "I catch agents that", heavy: "fake it.", sheet: "red", art: "helmet", from: "right", tools: ["Agent evaluation", "Tool traces", "Verifiers"] },
+  { id: "sensor", href: "#gauge", link: "Open Project Insight", light: "I train models on", heavy: "machines.", big: "SENSOR", sheet: "cream", art: "gauge", from: "up", tools: ["NumPy", "PyArrow", "pytest"] },
+  { id: "bench", href: "#typewriter", link: "Open Project Dynamo", light: "I write exams for", heavy: "coding agents.", sheet: "ink", art: "typewriter", from: "down", tools: ["Docker", "Harbor CLI", "Python"] },
+  { id: "hands", href: "#gauntlet", link: "Open Gesture 3D", light: "I move 3D with", heavy: "bare hands.", sheet: "cream", art: "gauntlet", from: "left", tools: ["MediaPipe", "Three.js", "WebGL"] },
+  { id: "robot", href: "#skills", link: "See my skills", light: "I collect data for", heavy: "robots.", sheet: "red", art: "arm", from: "right", tools: ["Teleoperation", "Camera and IMU", "Sensor data"] },
+  { id: "call", href: "#contact", link: "Write to me", light: "Hiring?", heavy: "Write to me.", big: "HELLO", sheet: "cream", art: "phone", from: "up", tools: ["Email", "LinkedIn", "GitHub"] },
 ];
 
 export const experience = [
@@ -196,7 +242,8 @@ export const experience = [
     badge: "Full-time",
     title: "AI/ML Engineer",
     org: "Jupiter AI Labs, Noida",
-    dates: "Sep 2025 – Present",
+    dates: "Sep 2025 to now",
+    from: "2025-09",
     skills: [
       "Machine Learning",
       "Data Pipelines",
@@ -220,7 +267,9 @@ export const experience = [
     badge: "Internship",
     title: "Data Scientist Intern",
     org: "Regex Software Services, Jaipur",
-    dates: "Nov 2024 – May 2025",
+    dates: "Nov 2024 to May 2025",
+    from: "2024-11",
+    to: "2025-05",
     skills: [
       "Data Collection",
       "Preprocessing",
@@ -231,9 +280,11 @@ export const experience = [
   },
   {
     badge: "Contract",
-    title: "AI Evaluation — Project Dynamo",
+    title: "AI Evaluation, Project Dynamo",
     org: "Handshake AI",
-    dates: "Jul 2026 – Oct 2026",
+    dates: "Jul 2026 to Oct 2026",
+    from: "2026-07",
+    to: "2026-10",
     skills: [
       "Agent Benchmarking",
       "Task Design",
@@ -246,19 +297,25 @@ export const experience = [
 
 export const education = [
   {
-    title: "MCA — Chandigarh University",
-    meta: "Jun 2025 — Expected 2027",
+    title: "MCA, Chandigarh University",
+    short: "MCA",
+    meta: "Jun 2025, expected 2027",
+    from: "2025-06",
+    to: "2027-06",
   },
   {
-    title: "BCA — Suresh Gyan Vihar University",
-    meta: "Jun 2022 — Apr 2025",
+    title: "BCA, Suresh Gyan Vihar University",
+    short: "BCA",
+    meta: "Jun 2022 to Apr 2025",
+    from: "2022-06",
+    to: "2025-04",
   },
 ];
 
 export const leadership = [
   {
     badge: "Contract",
-    title: "Handshake AI — Project Dynamo",
+    title: "Handshake AI, Project Dynamo",
     role: "AI evaluation contributor",
     body: "Designed Dockerized Terminal-Bench tasks for AI agent evaluation, including automated tests, Harbor CLI validation, and instruction-following scenarios.",
   },
@@ -279,42 +336,34 @@ export const leadership = [
 export const softSkills = [
   {
     title: "Leadership",
-    icon: "leadership",
     body: "Guiding teams, managing tasks, and driving project completion with shared vision.",
   },
   {
     title: "Public Speaking",
-    icon: "speaking",
-    body: "Confident stage presence — delivering articulate technical ideas in demos and reviews.",
+    body: "Confident stage presence, delivering articulate technical ideas in demos and reviews.",
   },
   {
     title: "Team Collaboration",
-    icon: "collab",
-    body: "Collaborating across fields — shipping RAG systems, agents, and evaluation pipelines in sync.",
+    body: "Collaborating across fields, shipping RAG systems, agents, and evaluation pipelines in sync.",
   },
   {
     title: "Communication",
-    icon: "comms",
     body: "Clear, concise, and structured interactions in both business and technical contexts.",
   },
   {
     title: "Problem Solving",
-    icon: "solve",
     body: "Breaking down complex AI failures into measurable checks, root causes, and reliable fixes.",
   },
   {
     title: "Adaptability",
-    icon: "adapt",
     body: "Learning new models, tools, and frameworks quickly as Generative AI workflows evolve.",
   },
   {
     title: "Attention to Detail",
-    icon: "detail",
     body: "Careful prompt design, constraint checks, and evaluation criteria that keep systems trustworthy.",
   },
   {
     title: "Time Management",
-    icon: "time",
     body: "Balancing research, development, and delivery so projects ship on schedule without cutting quality.",
   },
 ];
@@ -322,19 +371,36 @@ export const softSkills = [
 export const certifications = [
   {
     title: "Fine-Tuning for LLMs: from Beginner to Advanced",
-    issuer: "LinkedIn — March 2026",
+    issuer: "LinkedIn, March 2026",
   },
   {
     title:
       "Advanced LLMs with Retrieval Augmented Generation (RAG): Practical Projects for AI Applications",
-    issuer: "LinkedIn — February 2026",
+    issuer: "LinkedIn, February 2026",
   },
   {
     title: "Intro to Snowflake for Devs, Data Scientists, Data Engineers",
-    issuer: "LinkedIn — February 2026",
+    issuer: "LinkedIn, February 2026",
   },
   {
     title: "Databricks Fundamentals Accreditation",
     issuer: "Databricks",
   },
+];
+
+// Required by the photo licences: keep this list on the page.
+export const photoCredits = [
+  { by: "Cleveland Museum of Art, book", licence: "CC0", url: "https://clevelandart.org/art/1942.152" },
+  { by: "helmet", licence: "CC0", url: "https://clevelandart.org/art/1916.1502" },
+  { by: "mitten gauntlet", licence: "CC0", url: "https://clevelandart.org/art/1916.2081" },
+  { by: "elbow gauntlet", licence: "CC0", url: "https://clevelandart.org/art/1916.1082" },
+  { by: "perpetualplum, gauge", licence: "CC BY 2.0", url: "https://www.flickr.com/photos/14277117@N03/3014103151" },
+  { by: "Ken30684, metronome", licence: "CC BY 2.0", url: "https://www.flickr.com/photos/19886767@N00/416860012" },
+  { by: "Image Catalog, typewriter", licence: "CC0", url: "https://www.flickr.com/photos/132795455@N08/18802224921" },
+  { by: "Images_of_Money, magnifying glass", licence: "CC BY 2.0", url: "https://www.flickr.com/photos/59937401@N07/5857999234" },
+  { by: "Phillip Pessar, telephone", licence: "CC BY 2.0", url: "https://www.flickr.com/photos/25955895@N03/30042939706" },
+  { by: "wilhei55, type case", licence: "CC BY 2.0", url: "https://www.flickr.com/photos/86399392@N00/109403659" },
+  { by: "rawpixel, binoculars", licence: "CC0", url: "https://www.rawpixel.com/image/6259787/image-vintage-public-domain-art" },
+  { by: "Futurilla, padlock", licence: "CC BY 2.0", url: "https://www.flickr.com/photos/52067454@N00/8531081013" },
+  { by: "Jose and Roxanne, telescope", licence: "CC BY 2.0", url: "https://www.flickr.com/photos/53196116@N00/3447534527" },
 ];

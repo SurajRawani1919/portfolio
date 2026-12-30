@@ -1,6 +1,6 @@
 # Suraj Kumar Rawani — Portfolio
 
-Bold red/black portfolio matched to your reference reel, filled with resume + GitHub content.
+Portfolio built like a video editor: the hero timeline plays poster scenes, and each project has its own halftone poster. Edit content in `src/data.js`; cut-outs live in `public/cutouts`.
 
 ## Run locally
 

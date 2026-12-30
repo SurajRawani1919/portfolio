@@ -1,38 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import {
-  ArrowDown,
-  ArrowRight,
-  Award,
-  Clock3,
-  Download,
-  Lightbulb,
-  Mail,
-  Menu,
-  MessageCircle,
-  Mic2,
-  Pause,
-  Play,
-  RefreshCw,
-  ScanSearch,
-  Flag,
-  Users,
-  X,
-} from "lucide-react";
+import { Download, Mail, Menu, X } from "lucide-react";
 import {
   certifications,
-  education,
-  experience,
   leadership,
   navLinks,
+  photoCredits,
   processSteps,
   profile,
   projects,
   skillGroups,
   softSkills,
-  stackHighlights,
 } from "./data";
+import Career from "./Career";
 import IdCard from "./IdCard";
+import { Cutout } from "./Poster";
+import Reel from "./Reel";
 
 function GithubIcon({ size = 18 }) {
   return (
@@ -50,128 +33,108 @@ function LinkedinIcon({ size = 18 }) {
   );
 }
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 28 },
-  show: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.08, duration: 0.55, ease: [0.22, 1, 0.36, 1] },
-  }),
+// Fetch first so browsers that open PDFs inline still save the file.
+const downloadResume = async (e) => {
+  e.preventDefault();
+  const resumeUrl = profile.resume;
+  try {
+    const res = await fetch(resumeUrl);
+    if (!res.ok) throw new Error("Resume not found");
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Suraj_Kumar_Rawani_Resume.pdf";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch {
+    window.open(resumeUrl, "_blank", "noopener,noreferrer");
+  }
 };
 
-function SoftSkillIcon({ type }) {
-  const props = { size: 28, strokeWidth: 1.75 };
-  switch (type) {
-    case "leadership":
-      return <Flag {...props} />;
-    case "speaking":
-      return <Mic2 {...props} />;
-    case "collab":
-      return <Users {...props} />;
-    case "comms":
-      return <MessageCircle {...props} />;
-    case "solve":
-      return <Lightbulb {...props} />;
-    case "adapt":
-      return <RefreshCw {...props} />;
-    case "detail":
-      return <ScanSearch {...props} />;
-    case "time":
-      return <Clock3 {...props} />;
-    default:
-      return <Flag {...props} />;
-  }
+function ResumeLink({ className }) {
+  return (
+    <a
+      className={className}
+      href={profile.resume}
+      download="Suraj_Kumar_Rawani_Resume.pdf"
+      onClick={downloadResume}
+    >
+      <Download size={16} aria-hidden="true" /> Resume
+    </a>
+  );
 }
 
-function HeroMedia() {
-  const videoRef = useRef(null);
-  const [playing, setPlaying] = useState(false);
-
-  const stop = () => {
-    const video = videoRef.current;
-    if (video) {
-      video.pause();
-      video.currentTime = 0;
-    }
-    setPlaying(false);
-  };
-
-  const toggle = async () => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    if (playing) {
-      stop();
-      return;
-    }
-
-    try {
-      video.muted = false;
-      video.volume = 1;
-      video.currentTime = 0;
-      await video.play();
-      setPlaying(true);
-    } catch {
-      stop();
-    }
-  };
-
+function ProjectPoster({ project }) {
   return (
-    <div className="hero-photo-wrap">
-      <video
-        key={profile.heroVideo}
-        ref={videoRef}
-        className="hero-photo hero-video"
-        src={profile.heroVideo}
-        poster={profile.heroPhoto}
-        playsInline
-        preload="auto"
-        onEnded={stop}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-      />
-      <button
-        type="button"
-        className="hero-float"
-        onClick={toggle}
-        aria-label={playing ? "Pause intro video" : "Play intro video"}
-      >
-        <div style={{ textAlign: "center" }}>
-          {playing ? (
-            <Pause size={22} fill="currentColor" />
-          ) : (
-            <Play size={22} fill="currentColor" />
+    <article className="project" id={project.art}>
+      <div className={`poster sheet-${project.sheet} poster-${project.art}`}>
+        <span className="poster-disc" />
+        <motion.div
+          className="poster-art"
+          initial={{ y: 48, rotate: -4 }}
+          whileInView={{ y: 0, rotate: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <Cutout art={project.art} />
+        </motion.div>
+        <h3>
+          <span>{project.hook}</span> {project.title}
+        </h3>
+      </div>
+      <p>{project.body}</p>
+      <p className="project-tags">{project.tags.join(", ")}</p>
+      {(project.github || project.live) && (
+        <p className="project-links">
+          {project.live && (
+            <a href={project.live} target="_blank" rel="noreferrer" aria-label={`Open ${project.title}`}>
+              Open it live
+            </a>
           )}
-          <span>{playing ? "Pause" : "Play"}</span>
-        </div>
-      </button>
-    </div>
+          {project.github && (
+            <a
+              href={project.github}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`${project.title} on GitHub`}
+            >
+              View code
+            </a>
+          )}
+        </p>
+      )}
+    </article>
   );
 }
 
 export default function App() {
-  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState("home");
   const [formStatus, setFormStatus] = useState("");
   const [formSending, setFormSending] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 24);
-      const ids = ["home", "about", "skills", "projects", "contact"];
-      for (const id of [...ids].reverse()) {
-        const el = document.getElementById(id);
-        if (el && window.scrollY + 120 >= el.offsetTop) {
-          setActive(id);
-          break;
-        }
-      }
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const ids = ["home", ...navLinks.map((l) => l.href.slice(1))];
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-30% 0px -65% 0px" }
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -213,7 +176,7 @@ export default function App() {
         throw new Error(result.message || "Failed to send");
       }
 
-      setFormStatus("Message sent successfully. I will reply soon.");
+      setFormStatus("Message sent. I will reply soon.");
       form.reset();
     } catch (err) {
       if (String(err?.message) === "SETUP_REQUIRED") {
@@ -235,30 +198,33 @@ export default function App() {
 
   return (
     <>
-      <header className={`nav ${scrolled ? "scrolled" : ""}`}>
-        <div className="nav-inner">
-          <a className="brand" href="#home">
-            {profile.shortName} <span>Rawani</span>
+      <a className="skip" href="#projects">
+        Skip to projects
+      </a>
+      <header className="bar">
+        <div className="bar-inner">
+          <a className="brand" href="#home" aria-label={`${profile.name}, back to top`}>
+            Suraj Rawani
           </a>
-          <ul className={`nav-links ${menuOpen ? "open" : ""}`}>
+          <nav id="menu" className={menuOpen ? "open" : ""} aria-label="Main">
             {navLinks.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  className={active === link.href.slice(1) ? "active" : ""}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {link.label}
-                </a>
-              </li>
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={active === link.href.slice(1) ? "true" : undefined}
+                onClick={() => setMenuOpen(false)}
+              >
+                {link.label}
+              </a>
             ))}
-          </ul>
-          <a className="btn btn-outline nav-cta" href="#contact">
-            Hire Me
-          </a>
+          </nav>
+          <ResumeLink className="btn btn-export" />
           <button
-            className="nav-toggle"
-            aria-label="Toggle menu"
+            type="button"
+            className="menu-btn"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="menu"
             onClick={() => setMenuOpen((v) => !v)}
           >
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -266,613 +232,209 @@ export default function App() {
         </div>
       </header>
 
-      <aside className="social-rail" aria-label="Social links">
-        <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub">
-          <GithubIcon size={18} />
-        </a>
-        <a
-          href={profile.linkedin}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="LinkedIn"
-        >
-          <LinkedinIcon size={18} />
-        </a>
-        <a href={`mailto:${profile.email}`} aria-label="Email">
-          <Mail size={18} />
-        </a>
-      </aside>
-
       <main>
         <section className="hero" id="home">
-          <div className="hero-grid">
-            <motion.div
-              className="hero-copy"
-              initial="hidden"
-              animate="show"
-              variants={fadeUp}
-            >
-              <h1>
-                Hi, I&apos;m {profile.shortName}
-              </h1>
-              <p className="hero-role">{profile.role}</p>
-              <p className="hero-bio">
-                I build <strong>Generative AI</strong> applications,{" "}
-                <strong>RAG</strong> pipelines, <strong>LLM</strong> evaluation
-                workflows, backend services, and{" "}
-                <strong>Physical AI/robotics</strong> data pipelines with{" "}
-                <strong>Python</strong>, <strong>LangChain</strong>, and{" "}
-                <strong>FastAPI</strong>.
-              </p>
-              <div className="hero-actions">
-                <a className="btn btn-solid" href="#projects">
-                  View My Work
-                </a>
-                <a className="btn btn-ghost" href="#contact">
-                  Contact Me
-                </a>
-                <a
-                  className="btn btn-outline"
-                  href={profile.resume}
-                  download="Suraj_Kumar_Rawani_Resume.pdf"
-                  onClick={async (e) => {
-                    e.preventDefault();
-                    const resumeUrl = profile.resume;
-                    try {
-                      const res = await fetch(resumeUrl);
-                      if (!res.ok) throw new Error("Resume not found");
-                      const blob = await res.blob();
-                      const url = URL.createObjectURL(blob);
-                      const a = document.createElement("a");
-                      a.href = url;
-                      a.download = "Suraj_Kumar_Rawani_Resume.pdf";
-                      document.body.appendChild(a);
-                      a.click();
-                      a.remove();
-                      URL.revokeObjectURL(url);
-                    } catch {
-                      window.open(resumeUrl, "_blank", "noopener,noreferrer");
-                    }
-                  }}
-                >
-                  <Download size={16} /> Resume
-                </a>
-              </div>
-            </motion.div>
-
-            <motion.div
-              className="hero-visual"
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <HeroMedia />
-            </motion.div>
-          </div>
-          <a className="hero-scroll" href="#about" aria-label="Scroll to about">
-            <ArrowDown size={22} />
-          </a>
-        </section>
-
-        <section className="hello-section" id="about">
-          <div className="hello-inner">
-            <IdCard />
-
-            <motion.div
-              className="hello-copy"
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.3 }}
-              variants={fadeUp}
-              custom={1}
-            >
-              <h2>Hello</h2>
-              <p>
-                I&apos;m <strong>{profile.name}</strong>, an AI/ML Engineer based in
-                New Delhi with 1+ year of hands-on experience in Generative AI
-                applications, RAG pipelines, LLM evaluation, and robotics data.
-              </p>
-              <div className="hello-stack">
-                {stackHighlights.map((item) => (
-                  <div className="hello-stack-item" key={item.label}>
-                    <div className={`hello-stack-icon ${item.icon}`}>
-                      {item.icon === "python" && (
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <path
-                            fill="currentColor"
-                            d="M12 2C7.6 2 7.3 4 7.3 4v2.2h4.8v.7H5.4S3 6.7 3 11.1s1.9 4.3 1.9 4.3h2.3v-2.1S7 11 9.1 11h4.7c2 0 1.9-1.1 1.9-1.1V4.8S16.1 2 12 2zm-2.1 1.3a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z"
-                          />
-                          <path
-                            fill="currentColor"
-                            d="M12 22c4.4 0 4.7-2 4.7-2v-2.2h-4.8v-.7h6.7S21 17.3 21 12.9s-1.9-4.3-1.9-4.3h-2.3v2.1s.2 2.3-1.9 2.3H10.2c-2 0-1.9 1.1-1.9 1.1v5.1S7.9 22 12 22zm2.1-1.3a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6z"
-                            opacity="0.85"
-                          />
-                        </svg>
-                      )}
-                      {item.icon === "langchain" && (
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <circle cx="12" cy="12" r="10" fill="currentColor" opacity="0.2" />
-                          <path
-                            fill="currentColor"
-                            d="M7 12a5 5 0 0 1 5-5h1v2h-1a3 3 0 1 0 0 6h1v2h-1a5 5 0 0 1-5-5zm4-1h6v2h-6v-2z"
-                          />
-                        </svg>
-                      )}
-                      {item.icon === "rag" && (
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <circle cx="12" cy="12" r="3" fill="currentColor" />
-                          <circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                          <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.7" />
-                          <circle cx="19" cy="8" r="1.4" fill="currentColor" />
-                          <circle cx="5" cy="9" r="1.2" fill="currentColor" />
-                          <circle cx="16" cy="18" r="1.2" fill="currentColor" />
-                        </svg>
-                      )}
-                    </div>
-                    <span>{item.label}</span>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          </div>
-
-          <svg
-            className="hello-wave"
-            viewBox="0 0 1440 160"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path d="M0,160 L0,95 C180,30 360,140 540,85 C720,30 900,125 1080,70 C1260,20 1380,90 1440,55 L1440,160 Z" />
-          </svg>
-        </section>
-
-        <section className="skills" id="skills">
-          <div className="container">
-            <motion.div
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.3 }}
-              variants={fadeUp}
-            >
-              <span className="section-label">Technical Stack</span>
-              <h2 className="section-title">My skillset</h2>
-              <p className="section-copy">
-                A focused stack for Generative AI, retrieval systems, backend
-                services, Physical AI data, and reproducible ML workflows.
-              </p>
-            </motion.div>
-            <div className="skill-groups">
-              {skillGroups.map((group, i) => (
-                <motion.div
-                  key={group.title}
-                  className="skill-group"
-                  initial="hidden"
-                  whileInView="show"
-                  viewport={{ once: true, amount: 0.2 }}
-                  variants={fadeUp}
-                  custom={i}
-                >
-                  <h3>{group.title}</h3>
-                  <div className="skill-tags">
-                    {group.items.map((item) => (
-                      <span className="skill-tag" key={item}>
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="process" id="process">
-          <div className="process-wrap">
-            <motion.div
-              className="process-intro"
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.3 }}
-              variants={fadeUp}
-            >
-              <span className="section-label">My Process</span>
-              <h2 className="section-title">
-                How I turn ideas into working AI systems
-              </h2>
-              <p className="section-copy">
-                Four steps, from understanding the data to evaluating what ships.
-              </p>
-            </motion.div>
-
-            <div className="process-board">
-              {processSteps.map((step, i) => (
-                <motion.article
-                  key={step.num}
-                  className={`badge-card badge-${step.num} ${step.accent ? "accent" : ""}`}
-                  style={{ "--tilt": `${i % 2 === 0 ? -3 : 2.5}deg` }}
-                  initial={{ opacity: 0, y: 50, rotate: i % 2 === 0 ? -8 : 7 }}
-                  whileInView={{ opacity: 1, y: 0, rotate: i % 2 === 0 ? -3 : 2.5 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{
-                    delay: 0.12 * i,
-                    duration: 0.75,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                >
-                  <span className="badge-hole" aria-hidden="true" />
-                  <div className="badge-num">{step.num}</div>
-                  <h3>{step.title}</h3>
-                  <p>{step.body}</p>
-                </motion.article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="projects" id="projects">
-          <div className="container">
-            <motion.div
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.3 }}
-              variants={fadeUp}
-            >
-              <span className="section-label">Selected Work</span>
-              <h2 className="section-title">Projects</h2>
-              <p className="section-copy">
-                Benchmarks, RAG systems, and agentic apps from evaluation labs
-                to interactive Streamlit products.
-              </p>
-            </motion.div>
-            <div className="project-list">
-              {projects.map((project, i) => (
-                <motion.article
-                  key={project.num}
-                  className="project-card"
-                  initial="hidden"
-                  whileInView="show"
-                  viewport={{ once: true, amount: 0.2 }}
-                  variants={fadeUp}
-                  custom={i}
-                >
-                  <div className="project-top">
-                    <span className="project-num">{project.num}</span>
-                    <h3>{project.title}</h3>
-                  </div>
-                  <p>{project.body}</p>
-                  <div className="project-tags">
-                    {project.tags.map((tag) => (
-                      <span key={tag}>{tag}</span>
-                    ))}
-                  </div>
-                  {project.github && (
-                    <div className="project-actions">
-                      <a
-                        className="btn btn-ghost"
-                        href={project.github}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`${project.title} on GitHub`}
-                      >
-                        <GithubIcon size={15} /> View code
-                      </a>
-                    </div>
-                  )}
-                </motion.article>
-              ))}
-            </div>
-            <a
-              className="btn btn-red projects-more"
-              href={profile.github}
-              target="_blank"
-              rel="noreferrer"
-            >
-              More on GitHub <ArrowRight size={16} />
-            </a>
-          </div>
-        </section>
-
-        <section className="experience" id="experience">
-          <div className="exp-inner">
-            <motion.div
-              className="exp-head"
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.35 }}
-              variants={fadeUp}
-            >
-              <h2>Work experience</h2>
-              <p>
-                Practical roles where I applied AI/ML engineering principles and
-                built real-world systems.
-              </p>
-            </motion.div>
-
-            <div className="exp-grid">
-              {experience.map((item, i) => (
-                <motion.article
-                  key={item.title}
-                  className="exp-glass"
-                  initial={{ opacity: 0, y: 36 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{
-                    delay: 0.12 * i,
-                    duration: 0.55,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                >
-                  {(item.dates || item.badge) && (
-                    <div className="exp-glass-top">
-                      <span className="exp-dates">{item.dates}</span>
-                      {item.badge && (
-                        <span className="exp-pill">{item.badge}</span>
-                      )}
-                    </div>
-                  )}
-                  <h3>{item.title}</h3>
-                  {item.org && <div className="exp-org">{item.org}</div>}
-
-                  <div className="exp-block">
-                    <div className="exp-label">Skills gained</div>
-                    <ul>
-                      {item.skills.map((s) => (
-                        <li key={s}>{s}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {item.tech && (
-                    <div className="exp-block">
-                      <div className="exp-label">Technologies</div>
-                      <div className="exp-tech">
-                        {item.tech.map((t) => (
-                          <span key={t}>{t}</span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </motion.article>
-              ))}
-            </div>
-
-            <div className="exp-edu">
-              {education.map((ed) => (
-                <div key={ed.title} className="exp-edu-item">
-                  <strong>{ed.title}</strong>
-                  <span>{ed.meta}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <svg
-            className="exp-bottom-wave"
-            viewBox="0 0 1440 120"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path d="M0,0 C240,80 480,20 720,70 C960,120 1200,40 1440,90 L1440,120 L0,120 Z" />
-          </svg>
-        </section>
-
-        <section className="leadership" id="leadership">
-          <svg
-            className="lead-top-wave"
-            viewBox="0 0 1440 90"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path d="M0,0 L0,40 C240,90 480,10 720,50 C960,90 1200,20 1440,55 L1440,0 Z" />
-          </svg>
-
-          <div className="lead-inner">
-            <motion.div
-              className="lead-head"
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.35 }}
-              variants={fadeUp}
-            >
-              <span className="section-label">Activities</span>
-              <h2>Leadership &amp; engagement</h2>
-              <p>
-                Contributing to AI evaluation initiatives, open-source projects,
-                and collaborative LLM benchmarking work.
-              </p>
-            </motion.div>
-
-            <div className="lead-timeline">
-              {leadership.map((item, i) => (
-                <motion.div
-                  key={item.title}
-                  className="lead-item"
-                  initial={{ opacity: 0, x: -24 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{
-                    delay: 0.1 * i,
-                    duration: 0.55,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                >
-                  <article className="lead-card">
-                    <span className="lead-badge">{item.badge}</span>
-                    <h3>{item.title}</h3>
-                    <div className="lead-role">{item.role}</div>
-                    <p>{item.body}</p>
-                  </article>
-                  <span className="lead-dot" aria-hidden="true" />
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="soft-skills" id="soft-skills">
-          <div className="soft-inner">
-            <motion.div
-              className="soft-head"
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.35 }}
-              variants={fadeUp}
-            >
-              <span className="section-label">Core Competencies</span>
-              <h2>Professional soft skills</h2>
-              <p>
-                Essential traits that make me an effective engineer, coordinator,
-                and communicator.
-              </p>
-            </motion.div>
-
-            <div className="soft-grid">
-              {softSkills.map((skill, i) => (
-                <motion.article
-                  key={skill.title}
-                  className="soft-card"
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{
-                    delay: 0.05 * i,
-                    duration: 0.45,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                >
-                  <div className={`soft-icon soft-icon-${skill.icon}`}>
-                    <SoftSkillIcon type={skill.icon} />
-                  </div>
-                  <h3>{skill.title}</h3>
-                  <p>{skill.body}</p>
-                </motion.article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="certs" id="certs">
-          <div className="container">
-            <h2 className="section-title">Certifications</h2>
-            <p className="section-copy">
-              Courses and accreditations in LLMs, RAG, and data platforms.
+          <Reel>
+            <h1>Suraj builds AI you can check.</h1>
+            <p>
+              {profile.role} in New Delhi, working on RAG, LLM evaluation and robotics data.
             </p>
-            <div className="cert-grid">
-              {certifications.map((cert, i) => (
-                <motion.article
-                  key={cert.title}
-                  className="cert-card"
-                  initial="hidden"
-                  whileInView="show"
-                  viewport={{ once: true, amount: 0.2 }}
-                  variants={fadeUp}
-                  custom={i}
-                >
-                  <div className="cert-icon">
-                    <Award size={20} />
-                  </div>
-                  <div>
-                    <h3>{cert.title}</h3>
-                    <span>{cert.issuer}</span>
-                  </div>
-                </motion.article>
-              ))}
+            <div className="actions">
+              <a className="btn btn-red" href="#projects">
+                See the projects
+              </a>
+              <a className="btn btn-line" href="#contact">
+                Write to me
+              </a>
+            </div>
+          </Reel>
+        </section>
+
+        <section className="section about sheet-ink" id="about">
+          <div className="wrap about-grid">
+            <IdCard />
+            <div className="about-copy">
+              <h2 className="title">Hello, I’m {profile.name}</h2>
+              <p className="lede">
+                I have over a year of hands-on work in Generative AI applications, RAG
+                pipelines, LLM evaluation and robotics data.
+              </p>
+              <p>
+                I also build the backend services and Physical AI data pipelines around them,
+                mostly with Python, LangChain and FastAPI.
+              </p>
+              <p className="socials">
+                <a href={profile.github} target="_blank" rel="noreferrer">
+                  <GithubIcon /> GitHub
+                </a>
+                <a href={profile.linkedin} target="_blank" rel="noreferrer">
+                  <LinkedinIcon /> LinkedIn
+                </a>
+                <a href={`mailto:${profile.email}`}>
+                  <Mail size={18} aria-hidden="true" /> Email
+                </a>
+              </p>
             </div>
           </div>
         </section>
 
-        <section className="contact" id="contact">
-          <div className="container">
-            <motion.div
-              className="contact-panel"
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.2 }}
-              variants={fadeUp}
-            >
-              <h2>Reach me</h2>
-              <form className="contact-form" onSubmit={handleSubmit}>
-                <div className="field">
-                  <label htmlFor="firstName">First Name</label>
-                  <input id="firstName" name="firstName" required />
-                </div>
-                <div className="field">
-                  <label htmlFor="lastName">Last Name</label>
-                  <input id="lastName" name="lastName" required />
-                </div>
-                <div className="field">
-                  <label htmlFor="email">Email</label>
-                  <input id="email" name="email" type="email" required />
-                </div>
-                <div className="field message">
-                  <label htmlFor="message">Type your message here</label>
-                  <textarea id="message" name="message" required />
-                </div>
-                <label className="consent">
-                  <input type="checkbox" required />
-                  <span>
-                    I give permission to contact me at this email address.
-                  </span>
-                </label>
-                <div className="form-footer">
-                  <p className="form-note">
-                    Usually replies within 24–48 hours. Or email directly:{" "}
-                    <a href={`mailto:${profile.email}`}>{profile.email}</a>
-                  </p>
-                  <button
-                    className="btn btn-outline"
-                    type="submit"
-                    disabled={formSending}
-                  >
-                    {formSending ? "Sending…" : "Send Message"}{" "}
-                    <ArrowRight size={16} />
-                  </button>
-                </div>
-                {formStatus && (
-                  <p className="form-note" style={{ gridColumn: "1 / -1" }}>
-                    {formStatus}
-                  </p>
-                )}
-              </form>
-            </motion.div>
+        <section className="section work sheet-cream" id="projects">
+          <div className="wrap">
+            <h2 className="title title-huge">Twelve projects, twelve posters</h2>
+            <div className="project-grid">
+              {projects.map((project) => (
+                <ProjectPoster key={project.title} project={project} />
+              ))}
+            </div>
+            <p className="more">
+              <a href={profile.github} target="_blank" rel="noreferrer">
+                See the rest on GitHub
+              </a>
+            </p>
+          </div>
+        </section>
 
-            <footer className="site-footer">
-              <div className="footer-grid">
-                <div>
-                  <strong>Focus</strong>
-                  Generative AI & RAG systems
-                  <br />
-                  LLM evaluation & agentic workflows
-                  <br />
-                  Physical AI & robotics data
-                  <br />
-                  Python · LangChain · FastAPI
+        <Career />
+
+        <section className="section skills sheet-cream" id="skills">
+          <div className="wrap">
+            <h2 className="title">The tools I cut with</h2>
+            <dl className="skill-list">
+              {skillGroups.map((group) => (
+                <div key={group.title}>
+                  <dt>{group.title}</dt>
+                  <dd>{group.items.join(", ")}</dd>
                 </div>
-                <div>
-                  <strong>Education</strong>
-                  MCA — Chandigarh University
-                  <br />
-                  BCA — Suresh Gyan Vihar University
-                  <br />
-                  <a href="#projects" style={{ textDecoration: "underline" }}>
-                    View Work
-                  </a>
-                </div>
-                <div>
-                  <strong>Availability</strong>
-                  Open to AI/ML roles & collaborations
-                  <br />
-                  <span className="avail-cities">
-                    Open in: {profile.openLocations}
-                  </span>
-                  <br />
-                  {profile.phone}
-                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        <section className="process" id="process" aria-labelledby="process-title">
+          <h2 className="process-title sheet-red" id="process-title">
+            <span className="wrap">How an idea becomes a working AI system</span>
+          </h2>
+          <ol className="process-strip">
+            {processSteps.map((step, i) => (
+              <li key={step.title} className={`sheet-${["cream", "red", "ink", "slate"][i]}`}>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="section people sheet-cream" id="leadership">
+          <div className="wrap">
+            <h2 className="title">Beyond the day job</h2>
+            <div className="lead-list">
+              {leadership.map((item) => (
+                <article key={item.title}>
+                  <h3>{item.title}</h3>
+                  <p className="lead-role">{item.role}</p>
+                  <p>{item.body}</p>
+                </article>
+              ))}
+            </div>
+
+            <div className="people-grid">
+              <div id="soft-skills">
+                <h2 className="title title-sub">Working with me</h2>
+                <dl className="soft-list">
+                  {softSkills.map((skill) => (
+                    <div key={skill.title}>
+                      <dt>{skill.title}</dt>
+                      <dd>{skill.body}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
-            </footer>
+              <div id="certs">
+                <h2 className="title title-sub">Certifications</h2>
+                <ul className="cert-list">
+                  {certifications.map((cert) => (
+                    <li key={cert.title}>
+                      <h3>{cert.title}</h3>
+                      <p>{cert.issuer}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="contact sheet-red" id="contact">
+          <div className="wrap contact-grid">
+            <div className="contact-side">
+              <h2 className="title title-huge">Hiring? Write to me.</h2>
+              <div className="contact-art">
+                <span className="poster-disc" />
+                <Cutout art="phone" />
+              </div>
+            </div>
+            <form className="contact-form" onSubmit={handleSubmit}>
+              <div className="field">
+                <label htmlFor="firstName">First name</label>
+                <input id="firstName" name="firstName" autoComplete="given-name" required />
+              </div>
+              <div className="field">
+                <label htmlFor="lastName">Last name</label>
+                <input id="lastName" name="lastName" autoComplete="family-name" required />
+              </div>
+              <div className="field wide">
+                <label htmlFor="email">Email</label>
+                <input id="email" name="email" type="email" autoComplete="email" required />
+              </div>
+              <div className="field wide">
+                <label htmlFor="message">Your message</label>
+                <textarea id="message" name="message" rows="5" required />
+              </div>
+              <label className="consent wide">
+                <input type="checkbox" required />
+                <span>I give permission to contact me at this email address.</span>
+              </label>
+              <button className="btn btn-ink wide" type="submit" disabled={formSending}>
+                {formSending ? "Sending…" : "Send message"}
+              </button>
+              <p className="form-note wide" role="status">
+                {formStatus}
+              </p>
+            </form>
           </div>
         </section>
       </main>
+
+      <footer className="foot sheet-ink">
+        <div className="wrap">
+          <div className="foot-top">
+            <p className="foot-line">
+              Open to AI/ML roles and collaborations in {profile.openLocations}.
+            </p>
+            <p className="foot-links">
+              <a href={`mailto:${profile.email}`}>{profile.email}</a>
+              <a href={`tel:${profile.phone.replace(/\s/g, "")}`}>{profile.phone}</a>
+              <a href={profile.github} target="_blank" rel="noreferrer">
+                GitHub
+              </a>
+              <a href={profile.linkedin} target="_blank" rel="noreferrer">
+                LinkedIn
+              </a>
+            </p>
+          </div>
+          <p className="credits">
+            Photographs, cut out and halftoned:{" "}
+            {photoCredits.map((c, i) => (
+              <span key={c.url}>
+                <a href={c.url} target="_blank" rel="noreferrer">
+                  {c.by}
+                </a>{" "}
+                ({c.licence}){i < photoCredits.length - 1 ? ", " : "."}
+              </span>
+            ))}
+          </p>
+        </div>
+      </footer>
     </>
   );
 }

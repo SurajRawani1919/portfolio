@@ -97,10 +97,10 @@ function drawFront(img, { name, role }) {
     photoH
   );
   ctx.fillStyle = "#fff";
-  fitText(ctx, name, 800, 64, "Syne, sans-serif", TEX_W - 112);
+  fitText(ctx, name, 800, 64, "Geist, sans-serif", TEX_W - 112);
   ctx.fillText(name, 56, photoH + 106);
-  ctx.fillStyle = "#ff5a50";
-  ctx.font = "500 42px Outfit, sans-serif";
+  ctx.fillStyle = "#ff6a5c";
+  ctx.font = "500 42px Geist, sans-serif";
   ctx.fillText(role, 56, photoH + 172);
   return c;
 }
@@ -109,24 +109,24 @@ function drawBack({ name, role, location, skills, github }) {
   const [c, ctx] = newCanvas();
   ctx.fillStyle = "#111";
   ctx.fillRect(0, 0, TEX_W, TEX_H);
-  ctx.fillStyle = "#e10600";
+  ctx.fillStyle = "#df2a1f";
   ctx.fillRect(0, 0, TEX_W, 400);
   ctx.fillStyle = "#fff";
   const [first, ...rest] = name.split(" ");
-  ctx.font = "800 112px Syne, sans-serif";
+  ctx.font = "800 112px Geist, sans-serif";
   ctx.fillText(first, 56, 244);
-  fitText(ctx, rest.join(" "), 800, 64, "Syne, sans-serif", TEX_W - 112);
+  fitText(ctx, rest.join(" "), 800, 64, "Geist, sans-serif", TEX_W - 112);
   ctx.fillText(rest.join(" "), 56, 330);
-  ctx.font = "600 46px Outfit, sans-serif";
+  ctx.font = "600 46px Geist, sans-serif";
   ctx.fillText(role, 56, 500);
   ctx.fillStyle = "#b5b5b5";
-  ctx.font = "400 40px Outfit, sans-serif";
+  ctx.font = "400 40px Geist, sans-serif";
   ctx.fillText(location, 56, 560);
   ctx.fillStyle = "#fff";
-  ctx.font = "500 44px Outfit, sans-serif";
+  ctx.font = "500 44px Geist, sans-serif";
   skills.forEach((s, i) => ctx.fillText(s, 56, 690 + i * 70));
   ctx.fillStyle = "#b5b5b5";
-  fitText(ctx, github, 400, 38, "Outfit, sans-serif", TEX_W - 112);
+  fitText(ctx, github, 400, 38, "Geist, sans-serif", TEX_W - 112);
   ctx.fillText(github, 56, TEX_H - 64);
   return c;
 }
@@ -139,8 +139,8 @@ function drawBack({ name, role, location, skills, github }) {
 export async function mountIdCard(canvas, { photo, details, reducedMotion, onLost }) {
   const [img] = await Promise.all([
     loadImage(photo),
-    document.fonts.load("800 64px Syne").catch(() => {}),
-    document.fonts.load("500 44px Outfit").catch(() => {}),
+    document.fonts.load("800 64px Geist").catch(() => {}),
+    document.fonts.load("500 44px Geist").catch(() => {}),
   ]);
 
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
