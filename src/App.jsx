@@ -15,6 +15,7 @@ import {
 } from "./data";
 import Career from "./Career";
 import IdCard from "./IdCard";
+import IntroVideo from "./IntroVideo";
 import { Cutout } from "./Poster";
 import Reel from "./Reel";
 
@@ -317,6 +318,7 @@ export default function App() {
                 </a>
               </p>
             </div>
+            <IntroVideo />
           </div>
         </section>
 

@@ -1498,6 +1498,11 @@
   color: var(--color-ink);
 }
 
+.tool-intro,
+.tool-intro:hover {
+  background: var(--color-red);
+}
+
 .skip-build {
   background: var(--color-coal-hi);
 }
@@ -1994,14 +1999,17 @@
 
   .caption-pill {
     display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
     width: 100%;
     max-width: 520px;
     padding: var(--space-md);
     border-radius: 22px;
   }
 
-  .app-icon {
-    display: none;
+  .caption-pill h1,
+  .caption-pill p,
+  .actions {
+    grid-column: 1 / -1;
   }
 
   .caption-pill h1 {

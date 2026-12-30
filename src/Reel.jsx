@@ -280,7 +280,7 @@ export default function Reel({ phase, setPhase }) {
                 controls
                 playsInline
                 onEnded={closeIntro}
-                aria-label={`${profile.shortName} introduces himself`}
+                aria-label={`${profile.shortName} introduction video`}
               />
               <button type="button" className="stage-btn" onClick={closeIntro} autoFocus>
                 <X size={16} aria-hidden="true" /> Back to the reel
@@ -354,8 +354,8 @@ export default function Reel({ phase, setPhase }) {
           <span className="timeline-note">cut on the words, 9:16, 60 fps</span>
           {phase === "play" ? (
             <>
-              <button type="button" className="tool" ref={introButton} onClick={openIntro} aria-label="Play my intro">
-                <Video size={16} aria-hidden="true" /> <span>My intro</span>
+              <button type="button" className="tool tool-intro" ref={introButton} onClick={openIntro} aria-label="Play my intro">
+                <Video size={16} aria-hidden="true" /> <span>Play my intro</span>
               </button>
               <button type="button" className="tool" aria-pressed={sound} onClick={toggleSound} aria-label="Sound">
                 {sound ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}{" "}
