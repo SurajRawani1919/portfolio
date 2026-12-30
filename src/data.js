@@ -225,16 +225,25 @@ export const projects = [
   },
 ];
 
-// Scenes that play on the hero stage. `tools` must be things used in that work.
+// Scenes that play on the hero stage, in order. `name` and `prop` label them in the
+// editor panels, `art` is a file in public/cutouts, `giant` sets the heavy line behind it.
 export const scenes = [
-  { id: "hello", href: "#about", link: "About me", light: "Hi, I’m", heavy: "Suraj.", sheet: "cream", art: "portrait", from: "up", tools: ["Generative AI", "LLM evaluation", "Physical AI"] },
-  { id: "rag", href: "#book", link: "Open RAG LLM App", light: "I ground answers in", heavy: "real documents.", sheet: "ink", art: "book", from: "left", tools: ["LangChain", "FAISS", "Gemini"] },
-  { id: "guard", href: "#helmet", link: "Open AgentGuard", light: "I catch agents that", heavy: "fake it.", sheet: "red", art: "helmet", from: "right", tools: ["Agent evaluation", "Tool traces", "Verifiers"] },
-  { id: "sensor", href: "#gauge", link: "Open Project Insight", light: "I train models on", heavy: "machines.", big: "SENSOR", sheet: "cream", art: "gauge", from: "up", tools: ["NumPy", "PyArrow", "pytest"] },
-  { id: "bench", href: "#typewriter", link: "Open Project Dynamo", light: "I write exams for", heavy: "coding agents.", sheet: "ink", art: "typewriter", from: "down", tools: ["Docker", "Harbor CLI", "Python"] },
-  { id: "hands", href: "#gauntlet", link: "Open Gesture 3D", light: "I move 3D with", heavy: "bare hands.", sheet: "cream", art: "gauntlet", from: "left", tools: ["MediaPipe", "Three.js", "WebGL"] },
-  { id: "robot", href: "#skills", link: "See my skills", light: "I collect data for", heavy: "robots.", sheet: "red", art: "arm", from: "right", tools: ["Teleoperation", "Camera and IMU", "Sensor data"] },
-  { id: "call", href: "#contact", link: "Write to me", light: "Hiring?", heavy: "Write to me.", big: "HELLO", sheet: "cream", art: "phone", from: "up", tools: ["Email", "LinkedIn", "GitHub"] },
+  { id: "hello", name: "the letter", href: "#about", light: "Hi, I’m", heavy: "Suraj.", sheet: "red", art: "portrait", prop: "my photo", from: "zoom", kind: "letter" },
+  { id: "post", name: "the envelope", href: "#contact", light: "I wrote to", heavy: "your team.", sheet: "cream", art: null, prop: "sealed letter", from: "up", kind: "post" },
+  { id: "stamp", name: "the stamp", href: "#about", light: "Posted from", heavy: "New Delhi.", sheet: "ink", art: null, prop: "my stamp", from: "up", kind: "stamp" },
+  { id: "guard", name: "AgentGuard", href: "#helmet", light: "I catch agents that", heavy: "fake it.", sheet: "cream", art: "helmet", prop: "helmet", from: "zoom" },
+  { id: "rag", name: "RAG LLM App", href: "#book", light: "I ground answers in", heavy: "real documents.", sheet: "red", art: "book", prop: "open book", from: "left" },
+  { id: "sensor", name: "Project Insight", href: "#gauge", light: "I train models on", heavy: "machines.", sheet: "cream", art: "gauge", prop: "gauge", from: "up" },
+  { id: "bench", name: "Project Dynamo", href: "#typewriter", light: "I write exams for", heavy: "coding agents.", sheet: "ink", art: "typewriter", prop: "typewriter", from: "down" },
+  { id: "rules", name: "SysBench", href: "#metronome", light: "I test if models", heavy: "keep the rules.", sheet: "red", art: "metronome", prop: "metronome", from: "left" },
+  { id: "dates", name: "Pairwise", href: "#binoculars", light: "I send agents on", heavy: "DATES", sheet: "cream", art: "binoculars", prop: "binoculars", from: "up", giant: true },
+  { id: "hands", name: "Gesture 3D", href: "#gauntlet", light: "I move 3D with", heavy: "bare hands.", sheet: "ink", art: "gauntlet", prop: "gauntlet", from: "zoom" },
+  { id: "resume", name: "ATS Analyzer", href: "#magnifier", light: "I read resumes", heavy: "closely.", sheet: "red", art: "magnifier", prop: "magnifier", from: "right" },
+  { id: "text", name: "NLP Studio", href: "#typecase", light: "I train models on", heavy: "raw text.", sheet: "cream", art: "typecase", prop: "type case", from: "down" },
+  { id: "trust", name: "Trust Graphs", href: "#padlock", light: "I repair", heavy: "broken trust.", sheet: "ink", art: "padlock", prop: "padlock", from: "left" },
+  { id: "vision", name: "Vision 2027", href: "#telescope", light: "I plan a year on", heavy: "one board.", sheet: "cream", art: "telescope", prop: "telescope", from: "up" },
+  { id: "robot", name: "robotics", href: "#skills", light: "I collect robot", heavy: "DATA", sheet: "red", art: "arm", prop: "robot arm", from: "right", giant: true },
+  { id: "call", name: "the call", href: "#contact", light: "Hiring?", heavy: "Write to me.", sheet: "cream", art: "phone", prop: "telephone", from: "up" },
 ];
 
 export const experience = [

@@ -78,7 +78,8 @@ export default function IdCard() {
       }
     };
 
-    // fetch three.js only when the section is close
+    // Starting WebGL blocks the page for a moment, so wait until the visitor
+    // scrolls: the hero reel must not stutter.
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
@@ -87,10 +88,14 @@ export default function IdCard() {
       },
       { rootMargin: "500px" }
     );
-    io.observe(stageRef.current);
+    const stage = stageRef.current;
+    const watch = () => io.observe(stage);
+    if (window.scrollY > 0) watch();
+    else window.addEventListener("scroll", watch, { once: true, passive: true });
 
     return () => {
       cancelled = true;
+      window.removeEventListener("scroll", watch);
       io.disconnect();
       cardRef.current?.dispose();
       cardRef.current = null;

@@ -8,7 +8,6 @@ import {
   Mesh,
   MeshStandardMaterial,
   PerspectiveCamera,
-  PMREMGenerator,
   PlaneGeometry,
   Scene,
   Shape,
@@ -17,7 +16,6 @@ import {
   TorusGeometry,
   WebGLRenderer,
 } from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 const CARD_W = 2.1;
 const CARD_H = 2.9;
@@ -147,12 +145,7 @@ export async function mountIdCard(canvas, { photo, details, reducedMotion, onLos
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
   const scene = new Scene();
-  const pmrem = new PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const env = pmrem.fromScene(room, 0.04);
-  scene.environment = env.texture;
-  scene.environmentIntensity = 0.1; // keep the photo true to colour
-  scene.add(new AmbientLight("#ffffff", 0.9));
+  scene.add(new AmbientLight("#ffffff", 1.1));
   const key = new DirectionalLight("#ffffff", 2);
   key.position.set(2, 3, 6);
   scene.add(key);
@@ -163,9 +156,8 @@ export async function mountIdCard(canvas, { photo, details, reducedMotion, onLos
   const strapMat = new MeshStandardMaterial({ color: "#0d0d0d", roughness: 0.9 });
   const metal = new MeshStandardMaterial({
     color: "#c9c9c9",
-    envMap: env.texture,
-    metalness: 1,
-    roughness: 0.28,
+    metalness: 0.35,
+    roughness: 0.3,
   });
 
   const face = (source) => {
@@ -396,9 +388,6 @@ export async function mountIdCard(canvas, { photo, details, reducedMotion, onLos
         o.material?.map?.dispose();
         o.material?.dispose();
       });
-      room.dispose();
-      env.dispose();
-      pmrem.dispose();
       renderer.dispose();
     },
   };

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Download, Mail, Menu, X } from "lucide-react";
+import { Download, Mail, Menu, Play, X } from "lucide-react";
 import {
   certifications,
   leadership,
@@ -9,6 +9,7 @@ import {
   processSteps,
   profile,
   projects,
+  scenes,
   skillGroups,
   softSkills,
 } from "./data";
@@ -110,7 +111,21 @@ function ProjectPoster({ project }) {
   );
 }
 
+const firstPhase = () => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return "play";
+  try {
+    return sessionStorage.getItem("reel-built") ? "play" : "empty";
+  } catch {
+    return "empty";
+  }
+};
+
+const agentDots = Array.from({ length: 12 }, (_, i) => <i key={i} />);
+
 export default function App() {
+  // empty: nothing yet, build: the reel assembles at speed, play: the finished reel
+  const [phase, setPhase] = useState(firstPhase);
+  const [stuck, setStuck] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState("home");
   const [formStatus, setFormStatus] = useState("");
@@ -126,6 +141,15 @@ export default function App() {
       const el = document.getElementById(id);
       if (el) io.observe(el);
     });
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    // past the hero the bar leaves the laptop and spans the page
+    const io = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting), {
+      rootMargin: "-60px 0px 0px 0px",
+    });
+    io.observe(document.querySelector(".hero"));
     return () => io.disconnect();
   }, []);
 
@@ -197,14 +221,37 @@ export default function App() {
   };
 
   return (
-    <>
+    <div className="page">
       <a className="skip" href="#projects">
         Skip to projects
       </a>
-      <header className="bar">
+      <div className="caption" id="home">
+        <div className="caption-pill">
+          <a className="app-icon" href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub">
+            <GithubIcon size={22} />
+          </a>
+          <a className="app-icon" href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn">
+            <LinkedinIcon size={20} />
+          </a>
+          <h1>Suraj builds AI you can check.</h1>
+          <p>{profile.role} in New Delhi, working on RAG, LLM evaluation and robotics data.</p>
+          <div className="actions">
+            <a className="btn btn-red" href="#projects">
+              See the projects
+            </a>
+            <a className="btn btn-paper" href="#contact">
+              Write to me
+            </a>
+          </div>
+        </div>
+      </div>
+      <header className={`bar is-${phase} ${stuck ? "is-stuck" : ""}`}>
         <div className="bar-inner">
           <a className="brand" href="#home" aria-label={`${profile.name}, back to top`}>
-            Suraj Rawani
+            <i>
+              <Play size={12} fill="currentColor" aria-hidden="true" />
+            </i>
+            <span>Made by</span> Suraj Rawani
           </a>
           <nav id="menu" className={menuOpen ? "open" : ""} aria-label="Main">
             {navLinks.map((link) => (
@@ -218,6 +265,14 @@ export default function App() {
               </a>
             ))}
           </nav>
+          <p className="file-name" aria-hidden="true">
+            <b>suraj_portfolio</b>
+            {phase === "play" ? `saved, ${scenes.length} scenes` : "assembling live"}
+          </p>
+          <p className="agent-count" aria-hidden="true">
+            <span>{agentDots}</span>
+            {phase === "play" ? "2 agents active" : "12 agents working"}
+          </p>
           <ResumeLink className="btn btn-export" />
           <button
             type="button"
@@ -233,21 +288,8 @@ export default function App() {
       </header>
 
       <main>
-        <section className="hero" id="home">
-          <Reel>
-            <h1>Suraj builds AI you can check.</h1>
-            <p>
-              {profile.role} in New Delhi, working on RAG, LLM evaluation and robotics data.
-            </p>
-            <div className="actions">
-              <a className="btn btn-red" href="#projects">
-                See the projects
-              </a>
-              <a className="btn btn-line" href="#contact">
-                Write to me
-              </a>
-            </div>
-          </Reel>
+        <section className="hero" aria-label="Reel editor">
+          <Reel phase={phase} setPhase={setPhase} />
         </section>
 
         <section className="section about sheet-ink" id="about">
@@ -316,7 +358,7 @@ export default function App() {
           </h2>
           <ol className="process-strip">
             {processSteps.map((step, i) => (
-              <li key={step.title} className={`sheet-${["cream", "red", "ink", "slate"][i]}`}>
+              <li key={step.title} className={`sheet-${["cream", "red", "ink", "coal"][i]}`}>
                 <h3>{step.title}</h3>
                 <p>{step.body}</p>
               </li>
@@ -435,6 +477,6 @@ export default function App() {
           </p>
         </div>
       </footer>
-    </>
+    </div>
   );
 }

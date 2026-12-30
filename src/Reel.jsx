@@ -1,73 +1,176 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Pause, Play, Volume2, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Pause, Play, RotateCcw, SkipForward, Video, Volume2, VolumeX, X } from "lucide-react";
 import { profile, scenes } from "./data";
+import { Code, Layers, Library, Log, Motion, Wave } from "./Panels";
 import { Cutout, SceneCard } from "./Poster";
+import {
+  BUILD,
+  EMPTY,
+  FRAMES,
+  SCENE,
+  TOTAL,
+  agentHue,
+  easeOf,
+  eases,
+  events,
+  mixOf,
+  sceneNo,
+  voice,
+} from "./reelData";
+import { play as playSound } from "./sound";
 
-const SCENE = 3.2; // seconds per scene
-const TOTAL = scenes.length * SCENE;
-const ENTER = 0.7; // seconds the transition takes, matches --dur-scene
+const two = (n) => String(n).padStart(2, "0");
+const timecode = (t) => `00:00:${two(Math.floor(t))}:${two(Math.floor((t % 1) * 60))}`;
+const pct = (t) => `${(t / TOTAL) * 100}%`;
+const SEEN = "reel-built";
 
-// cubic-bezier(0.16, 1, 0.3, 1), the curve every scene enters on
-const bez = (p, a, b) => 3 * (1 - p) ** 2 * p * a + 3 * (1 - p) * p ** 2 * b + p ** 3;
-const curvePoint = (p) => [bez(p, 0.16, 0.3), bez(p, 1, 1)];
-
-const timecode = (t) => {
-  const s = Math.floor(t);
-  const f = Math.floor((t - s) * 30);
-  return `00:${String(s).padStart(2, "0")}:${String(f).padStart(2, "0")}`;
+// Twelve agents while it builds. `e` is how far the timeline has filled, 0 to 1.
+const edge = (e, x) => Math.min(9 + e * 58 + x, 88);
+const crew = {
+  scenes: (i, e) => [edge(e, 3), 72],
+  motion: (i, e) => [edge(e, 10), 74],
+  cutout: (i, e) => [edge(e, 0), 78],
+  type: (i, e) => [edge(e, 5), 82],
+  sound: (i, e) => [edge(e, 1), 87],
+  cuts: (i, e) => [edge(e, 8), 88],
+  voice: (i, e) => [edge(e, 3), 93],
+  code: (i) => [37 + ((i * 5) % 9), 14 + ((i * 11) % 38)],
+  color: (i) => [54 + ((i * 3) % 7), 42 + (i % 3)],
+  review: (i) => [20 + ((i * 4) % 9), 22 + ((i * 13) % 34)],
+  rhythm: (i) => [55 + ((i * 5) % 8), 12 + ((i * 3) % 9)],
+  camera: (i) => [74 + ((i * 7) % 16), 24 + ((i * 17) % 52)],
 };
+const wander = [[24, 22], [27, 41], [22, 52], [40, 30], [43, 48], [58, 24], [56, 44], [30, 14]];
 
-// Agents that push each scene into place, named after the work they stand for.
-const agents = [
-  { name: "RAG", hue: "teal", spots: [[16, 30], [70, 78], [12, 62], [74, 34], [18, 80], [70, 28], [14, 40], [66, 76]] },
-  { name: "Evals", hue: "pink", spots: [[68, 84], [14, 36], [66, 30], [16, 82], [68, 40], [12, 74], [64, 82], [12, 44]] },
-  { name: "Robotics", hue: "orange", spots: [[58, 52], [54, 24], [48, 84], [56, 56], [50, 22], [58, 82], [56, 24], [54, 30]] },
-];
+function Cursor({ name, x, y }) {
+  return (
+    <span className={`agent hue-${agentHue[name]}`} style={{ "--x": x, "--y": y }}>
+      <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
+        <path d="M1 1l13 5.4-5.6 2L6 14z" />
+      </svg>
+      <b>{name}</b>
+    </span>
+  );
+}
 
-// Runs only after the visitor presses "Play my intro", so sound is expected.
+// Runs only after the visitor asks for the intro, so sound is expected.
 const startIntro = (video) => {
   video?.play().catch(() => {});
 };
 
-export default function Reel({ children }) {
+// Music blocks, in scenes. Each has a tick on every half scene.
+const bars = [2, 3, 2, 3, 2, 2, 2];
+const music = bars.map((n, i) => ({ n, at: bars.slice(0, i).reduce((a, b) => a + b, 0) }));
+const ruler = Array.from({ length: Math.floor(TOTAL / 5) + 1 }, (_, i) => i * 5);
+
+export default function Reel({ phase, setPhase }) {
   const [index, setIndex] = useState(0);
   const [prev, setPrev] = useState(null);
+  const [quarter, setQuarter] = useState(0);
+  const [filled, setFilled] = useState(-1);
+  const [cue, setCue] = useState(null);
   const [playing, setPlaying] = useState(
     () => !matchMedia("(prefers-reduced-motion: reduce)").matches
   );
+  const [sound, setSound] = useState(false);
   const [intro, setIntro] = useState(false);
+  const [hasBuilt, setHasBuilt] = useState(false);
+  // what the visitor changed in the Motion panel
+  const [mine, setMine] = useState({});
   const time = useRef(0);
   const indexRef = useRef(0);
   const visible = useRef(true);
   const rootRef = useRef(null);
+  const areaRef = useRef(null);
   const headRef = useRef(null);
   const codeRef = useRef(null);
+  const frameRef = useRef(null);
   const rangeRef = useRef(null);
-  const dotRef = useRef(null);
   const introButton = useRef(null);
+  const building = phase === "build";
 
-  const paint = useCallback(() => {
-    const t = time.current;
-    if (headRef.current) headRef.current.style.transform = `translateX(${(t / TOTAL) * 100}%)`;
-    if (codeRef.current) codeRef.current.textContent = timecode(t);
-    if (rangeRef.current) rangeRef.current.value = t;
-    if (dotRef.current) {
-      const [x, y] = curvePoint(Math.min((t % SCENE) / ENTER, 1));
-      dotRef.current.setAttribute("cx", 8 + x * 184);
-      dotRef.current.setAttribute("cy", 82 - y * 70);
-    }
-    const next = Math.min(Math.floor(t / SCENE), scenes.length - 1);
-    if (next !== indexRef.current) {
-      setPrev(indexRef.current);
-      indexRef.current = next;
-      setIndex(next);
-    }
-  }, []);
+  const paint = useCallback(
+    (fill = TOTAL) => {
+      // while building, the playhead trails the edge that is being filled
+      const t = fill < TOTAL ? fill * (fill / TOTAL) ** 0.5 : time.current;
+      if (headRef.current) headRef.current.style.transform = `translateX(${(t / TOTAL) * 100}%)`;
+      if (codeRef.current) codeRef.current.textContent = timecode(t);
+      if (frameRef.current) frameRef.current.textContent = String(Math.floor(t * 60)).padStart(4, "0");
+      if (rangeRef.current) rangeRef.current.value = t;
+      areaRef.current?.style.setProperty("--fill", fill / TOTAL);
+      const next = Math.min(Math.floor(t / SCENE), scenes.length - 1);
+      setFilled(Math.floor(fill / SCENE));
+      setQuarter(Math.min(Math.floor(((t % SCENE) / SCENE) * 4), 3));
+      if (next !== indexRef.current) {
+        setPrev(indexRef.current);
+        indexRef.current = next;
+        setIndex(next);
+      }
+    },
+    []
+  );
+
+  const start = (to) => {
+    time.current = 0;
+    indexRef.current = 0;
+    setPrev(null);
+    setIndex(0);
+    setPhase(to);
+  };
 
   const seek = (t) => {
+    setIntro(false);
+    if (phase !== "play") {
+      setPhase("play");
+      setHasBuilt(true);
+    }
     time.current = Math.max(0, Math.min(t, TOTAL - 0.01));
     paint();
   };
+
+  const finish = useCallback(() => {
+    try {
+      sessionStorage.setItem(SEEN, "1");
+    } catch {
+      // private mode: the opening simply plays again next time
+    }
+    time.current = 0;
+    indexRef.current = 0;
+    setPrev(null);
+    setIndex(0);
+    setHasBuilt(true);
+    setPhase("play");
+    paint();
+  }, [paint, setPhase]);
+
+  const rebuild = () => {
+    setIntro(false);
+    setPlaying(true);
+    start("empty");
+    paint(0);
+  };
+
+  useEffect(() => {
+    paint(phase === "play" ? TOTAL : 0);
+    // only the phase the page opens in
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (phase !== "empty") return;
+    let live = true;
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    const art = [...rootRef.current.querySelectorAll(".clip-sheet img")].map((img) =>
+      img.decode().catch(() => {})
+    );
+    // build once the cut-outs are ready, but never keep a slow connection waiting
+    Promise.all([wait(EMPTY), Promise.race([Promise.all(art), wait(2500)])]).then(() => {
+      if (live) setPhase((p) => (p === "empty" ? "build" : p));
+    });
+    return () => {
+      live = false;
+    };
+  }, [phase, setPhase]);
 
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => {
@@ -78,7 +181,7 @@ export default function Reel({ children }) {
   }, []);
 
   useEffect(() => {
-    if (!playing || intro) return;
+    if (!playing || intro || phase === "empty") return;
     let raf;
     let last = performance.now();
     const tick = (now) => {
@@ -86,102 +189,142 @@ export default function Reel({ children }) {
       const dt = Math.min(Math.max(now - last, 0) / 1000, 0.1);
       last = now;
       if (visible.current) {
-        time.current = (time.current + dt) % TOTAL;
-        paint();
+        if (phase === "build") {
+          time.current += (dt * TOTAL) / BUILD;
+          if (time.current >= TOTAL) {
+            finish();
+            return;
+          }
+          paint(time.current);
+        } else {
+          const from = time.current;
+          time.current = (from + dt) % TOTAL;
+          const now = events.filter((e) => e.t > from && e.t <= from + dt);
+          if (now.length) setCue(now[now.length - 1].name);
+          if (sound) now.forEach((e) => playSound(e.name));
+          paint();
+        }
       }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, intro, paint]);
+  }, [playing, intro, phase, sound, paint, finish]);
 
+  const openIntro = useCallback(() => {
+    if (phase !== "play") finish();
+    setIntro(true);
+  }, [phase, finish]);
   const closeIntro = () => {
     setIntro(false);
     requestAnimationFrame(() => introButton.current?.focus());
   };
+  const toggleSound = useCallback(() => {
+    // this first sound also unlocks audio in the browser
+    if (!sound) playSound("chime");
+    setSound(!sound);
+  }, [sound]);
 
   const scene = scenes[index];
+  const started = phase !== "empty";
+  const on = (i) => (phase === "play" || (building && i <= filled) ? "" : undefined);
+  const mix = useMemo(() => ({ ...mixOf(index), ...mine }), [index, mine]);
+  const look = {
+    "--ease-scene": `cubic-bezier(${eases[mine.ease ?? easeOf[scene.from]].at.join()})`,
+    "--dur-scene": `${mix.slide}s`,
+    "--art-scale": mix.scale,
+    "--art-y": `${mix.eye}cqw`,
+    "--dot": `${mix.dot}px`,
+    "--disc-scale": mix.disc,
+    ...(mine.color && { "--disc-own": `var(--color-${mine.color})` }),
+  };
+  const fill = (filled + 1) / scenes.length;
 
   return (
-    <div className="reel" ref={rootRef}>
-      <div className="panel reel-copy">{children}</div>
+    <div className={`reel is-${phase}`} ref={rootRef}>
+      <Library
+        index={started ? index : -1}
+        cue={phase === "play" ? cue : null}
+        sound={sound}
+        onSound={toggleSound}
+        onIntro={openIntro}
+      />
+      <Layers index={index} on={started} />
+      <Log index={index} quarter={quarter} building={building} on={started} />
+      <Code index={index} quarter={quarter} on={started} />
+      <Motion
+        index={index}
+        quarter={quarter}
+        mix={mix}
+        mine={mine}
+        setMine={setMine}
+        building={building}
+        on={started}
+      />
 
-      <div className="panel reel-side">
-        <figure className="curve">
-          <figcaption>Motion</figcaption>
-          <svg viewBox="0 0 200 92" aria-hidden="true">
-            <path className="curve-grid" d="M8 82H192M8 12H192M8 12V82M192 12V82" />
-            <path className="curve-line" d="M8 82C37.4 12 63.2 12 192 12" />
-            <circle ref={dotRef} className="curve-dot" cx="8" cy="82" r="4.5" />
-          </svg>
-        </figure>
-        <div className="scene-tools">
-          <h2>In this scene</h2>
-          <ul>
-            {scene.tools.map((tool) => (
-              <li key={tool}>{tool}</li>
-            ))}
-          </ul>
+      <section className="panel stage-panel" aria-label="Reel stage">
+        <div className="panel-head">
+          <h2>Stage</h2>
+          <span>
+            {started ? `scene ${sceneNo(index)} of ${scenes.length}, 9:16` : "no scenes yet"}
+          </span>
         </div>
-        <a className="btn btn-line scene-link" href={scene.href}>
-          {scene.link}
-        </a>
-      </div>
-
-      <div className="stage" aria-label="Reel stage" role="group">
-        {intro ? (
-          <>
-            <video
-              className="stage-video"
-              src={profile.heroVideo}
-              poster={profile.heroPhoto}
-              ref={startIntro}
-              controls
-              playsInline
-              onEnded={closeIntro}
-              aria-label={`${profile.shortName} introduces himself`}
-            />
-            <button type="button" className="stage-btn" onClick={closeIntro} autoFocus>
-              <X size={16} aria-hidden="true" /> Back to the reel
-            </button>
-          </>
-        ) : (
-          <>
-            {prev !== null && prev !== index && (
-              <div className="stage-layer" key={`prev-${prev}`} aria-hidden="true">
-                <SceneCard scene={scenes[prev]} still />
-              </div>
-            )}
-            <div className={`stage-layer enter-${scene.from}`} key={`now-${index}`}>
-              <SceneCard scene={scene} still={prev === null} />
-            </div>
-            <div className="stage-agents" aria-hidden="true">
-              {agents.map((a) => (
-                <span
-                  key={a.name}
-                  className={`agent agent-${a.hue}`}
-                  style={{ "--x": a.spots[index][0], "--y": a.spots[index][1] }}
+        <div className="stage" style={look}>
+          {intro ? (
+            <>
+              <video
+                className="stage-video"
+                src={profile.heroVideo}
+                poster={profile.heroPhoto}
+                ref={startIntro}
+                controls
+                playsInline
+                onEnded={closeIntro}
+                aria-label={`${profile.shortName} introduces himself`}
+              />
+              <button type="button" className="stage-btn" onClick={closeIntro} autoFocus>
+                <X size={16} aria-hidden="true" /> Back to the reel
+              </button>
+            </>
+          ) : (
+            started && (
+              <>
+                {!building && prev !== null && prev !== index && (
+                  <div className={`stage-layer exit-${scene.from}`} key={`prev-${prev}`} aria-hidden="true">
+                    <SceneCard scene={scenes[prev]} no={sceneNo(prev)} still />
+                  </div>
+                )}
+                <div
+                  className={`stage-layer ${building ? "" : `enter-${scene.from}`}`}
+                  key={`${phase}-${index}`}
                 >
-                  <svg viewBox="0 0 16 16" width="16" height="16">
-                    <path d="M1 1l13 5.4-5.6 2L6 14z" />
-                  </svg>
-                  <b>{a.name}</b>
-                </span>
-              ))}
-            </div>
-            <button
-              type="button"
-              className="stage-btn"
-              ref={introButton}
-              onClick={() => setIntro(true)}
-            >
-              <Volume2 size={16} aria-hidden="true" /> Play my intro
-            </button>
-          </>
-        )}
-      </div>
+                  <SceneCard
+                    scene={scene}
+                    no={sceneNo(index)}
+                    still={building || (prev === null && !hasBuilt)}
+                  />
+                </div>
+                {building && (
+                  <>
+                    <div className="wire" key={`wire-${index}`} aria-hidden="true">
+                      <span className="wire-type" />
+                      <span className="wire-art" />
+                    </div>
+                    <span className="chip chip-top">
+                      <Play size={11} fill="currentColor" aria-hidden="true" /> 12 agents building
+                    </span>
+                    <span className="chip chip-frame" aria-hidden="true">
+                      frame <b ref={frameRef}>0000</b> / {FRAMES}
+                    </span>
+                  </>
+                )}
+              </>
+            )
+          )}
+        </div>
+      </section>
 
-      <div className="panel timeline">
+      <section className="panel timeline" aria-label="Timeline">
         <div className="timeline-bar">
           <button
             type="button"
@@ -196,21 +339,58 @@ export default function Reel({ children }) {
             )}
           </button>
           <span className="timecode" ref={codeRef}>
-            00:00:00
+            00:00:00:00
           </span>
-          <span className="timeline-scene">
-            Scene {index + 1} of {scenes.length}
+          <span className="timecode-end">/ {timecode(TOTAL)}</span>
+          <span className="status">
+            {phase === "empty"
+              ? "Ready"
+              : building
+                ? "12 agents, building"
+                : playing
+                  ? "Playing 1x"
+                  : "Paused"}
           </span>
+          <span className="timeline-note">cut on the words, 9:16, 60 fps</span>
+          {phase === "play" ? (
+            <>
+              <button type="button" className="tool" ref={introButton} onClick={openIntro} aria-label="Play my intro">
+                <Video size={16} aria-hidden="true" /> <span>My intro</span>
+              </button>
+              <button type="button" className="tool" aria-pressed={sound} onClick={toggleSound} aria-label="Sound">
+                {sound ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}{" "}
+                <span>Sound</span>
+              </button>
+              <button type="button" className="tool" onClick={rebuild} aria-label="Build again">
+                <RotateCcw size={16} aria-hidden="true" /> <span>Build again</span>
+              </button>
+            </>
+          ) : (
+            <button type="button" className="tool skip-build" onClick={finish}>
+              <SkipForward size={16} aria-hidden="true" /> Skip
+            </button>
+          )}
         </div>
 
         <div className="tracks">
           <div className="track-names" aria-hidden="true">
-            <span>Scenes</span>
-            <span>Words</span>
-            <span>Cut-outs</span>
-            <span>Moves</span>
+            {["Sheets", "Cutouts", "Type", "Moves", "Sound", "Voice", "Music"].map((n, i) => (
+              <span
+                key={n}
+                className={`name-${n.toLowerCase()} hue-${["violet", "green", "gold", "orange", "lime", "pink", "blue"][i]}`}
+              >
+                {n}
+              </span>
+            ))}
           </div>
-          <div className="track-area">
+          <div className="track-area" ref={areaRef}>
+            <div className="ruler" aria-hidden="true">
+              {ruler.map((s) => (
+                <span key={s} style={{ left: pct(s) }}>
+                  {s}s
+                </span>
+              ))}
+            </div>
             <input
               ref={rangeRef}
               className="scrub"
@@ -222,50 +402,116 @@ export default function Reel({ children }) {
               aria-label="Scrub the reel"
               onChange={(e) => seek(Number(e.target.value))}
             />
-            <div className="track track-scenes">
+            <div className="track track-sheets">
               {scenes.map((s, i) => (
                 <button
                   type="button"
                   key={s.id}
-                  className={`clip clip-scene sheet-${s.sheet}`}
-                  aria-current={i === index ? "true" : undefined}
+                  className={`clip clip-sheet sheet-${s.sheet}`}
+                  data-on={on(i)}
+                  tabIndex={on(i) === undefined ? -1 : undefined}
+                  aria-current={i === index && started ? "true" : undefined}
                   aria-label={`Scene ${i + 1}: ${s.light} ${s.heavy}`}
-                  onClick={() => {
-                    setIntro(false);
-                    seek(i * SCENE);
-                  }}
+                  onClick={() => seek(i * SCENE)}
                 >
-                  <Cutout art={s.art} eager />
+                  {s.art ? (
+                    <Cutout art={s.art} eager />
+                  ) : s.kind === "stamp" ? (
+                    <img src={profile.heroPhoto} alt="" />
+                  ) : (
+                    <span className="mini-post" />
+                  )}
+                  <b>
+                    {i + 1} {s.name}
+                  </b>
                 </button>
               ))}
             </div>
-            <div className="track track-words" aria-hidden="true">
-              {scenes.map((s) => (
-                <span className="slot" key={s.id}>
-                  {`${s.light} ${s.heavy}`.split(" ").map((w, i) => (
-                    <i key={i} style={{ flexGrow: w.length }} />
-                  ))}
+            <div className="track track-cutouts" aria-hidden="true">
+              {scenes.map((s, i) => (
+                <span className="clip hue-green" key={s.id} data-on={on(i)}>
+                  {s.prop}
                 </span>
               ))}
             </div>
-            <div className="track track-art" aria-hidden="true">
-              {scenes.map((s) => (
-                <span className="slot" key={s.id}>
-                  <i>{s.art}</i>
+            <div className="track track-type" aria-hidden="true">
+              {scenes.map((s, i) => (
+                <span className="cell" key={s.id} data-on={on(i)}>
+                  <span className="clip hue-gold" style={{ flex: "0 0 11%", marginLeft: "10%" }} />
+                  <span className="clip hue-gold" style={{ flex: `0 1 ${24 + s.heavy.length * 3}%` }}>
+                    {s.heavy}
+                  </span>
                 </span>
               ))}
             </div>
             <div className="track track-moves" aria-hidden="true">
-              {scenes.map((s) => (
-                <span className="slot" key={s.id}>
-                  <i>{s.from}</i>
+              {scenes.map((s, i) => (
+                <span className="cell" key={s.id} data-on={on(i)}>
+                  <span className="clip hue-teal" style={{ flex: "0 0 22%" }}>
+                    {s.from}
+                  </span>
+                  <span className="clip hue-orange" style={{ flex: "1 1 0" }}>
+                    {s.kind ? s.name : "drift"}
+                  </span>
+                </span>
+              ))}
+            </div>
+            <div className="track-free track-sound" aria-hidden="true">
+              {events.map((e, i) => (
+                <i
+                  key={i}
+                  className={`hue-${e.hue}`}
+                  style={{ left: pct(e.t), top: `${12 + ((i * 37) % 64)}%` }}
+                />
+              ))}
+            </div>
+            <div className="track-free track-voice" aria-hidden="true">
+              <Wave values={voice} />
+            </div>
+            <div className="track-free track-music" aria-hidden="true">
+              {music.map((m) => (
+                <span key={m.at} style={{ left: pct(m.at * SCENE), width: pct(m.n * SCENE) }}>
+                  {Array.from({ length: m.n * 2 }, (_, i) => (
+                    <i key={i} />
+                  ))}
                 </span>
               ))}
             </div>
             <div className="playhead" ref={headRef} aria-hidden="true" />
           </div>
         </div>
-      </div>
+      </section>
+
+      {phase === "empty" && (
+        <div className="lap-start">
+          <button type="button" onClick={() => setPhase("build")}>
+            <Play size={28} fill="currentColor" aria-hidden="true" /> Build it
+          </button>
+          <svg className="tap" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M1 1l13 5.4-5.6 2L6 14z" />
+          </svg>
+        </div>
+      )}
+
+      {started && !intro && (
+        <div className="crew" aria-hidden="true">
+          {building ? (
+            Object.entries(crew).map(([name, at]) => {
+              const [x, y] = at(index, fill);
+              return <Cursor key={name} name={name} x={x} y={y} />;
+            })
+          ) : (
+            <>
+              <Cursor
+                name="review"
+                x={wander[index % wander.length][0]}
+                y={wander[index % wander.length][1]}
+              />
+              <Cursor name="rhythm" x={8 + ((index + (quarter + 1) / 4) / scenes.length) * 59} y={92} />
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }
